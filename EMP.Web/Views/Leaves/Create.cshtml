@@ -80,7 +80,8 @@
 
                         <div class="col-12">
                             <label asp-for="Attachment" class="form-label">Attachment</label>
-                            <input asp-for="Attachment" type="file" class="form-control" />
+                            <input asp-for="Attachment" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
+                            <small class="text-muted">PDF, JPG, PNG, DOC or DOCX, up to 5 MB.</small>
                         </div>
                         <input asp-for="FilePath" type="hidden" />
 

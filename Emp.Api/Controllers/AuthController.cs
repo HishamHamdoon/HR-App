@@ -43,7 +43,9 @@ namespace Emp.Api.Controllers
         //    if (token == null) return Unauthorized("Invalid credentials");
         //    return Ok(token);
         //}
-        [AllowAnonymous]
+        // Accounts are created by HR (the Web "new employee" flow), never by self sign-up:
+        // an anonymous register endpoint let anyone on the network mint a working login.
+        [Authorize(Roles = "Admin")]
         [HttpPost("register")]
         public async Task<ActionResult<string>> Register([FromBody] RegisterDto model)
         {
@@ -65,7 +67,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(Emp.Api.Services.ErrorMessages.From(ex));
             }
         }
         [AllowAnonymous]
@@ -95,7 +97,7 @@ namespace Emp.Api.Controllers
             {
                 _response.Result = null;
                 _response.IsSuccess = false;
-                _response.Message = $"An error occured:{ex.Message}";
+                _response.Message = $"An error occured:{Emp.Api.Services.ErrorMessages.From(ex)}";
                 return StatusCode(500, _response);
                
             }

@@ -39,8 +39,7 @@ namespace Emp.Api.Services
                 Audience = _jwtOptions.Audience,
                 Issuer = _jwtOptions.Issuer,
                 Subject = new ClaimsIdentity(claimList),
-                //Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.ExpiryMinutes),
-                Expires = DateTime.UtcNow.AddDays(7),
+                Expires = DateTime.UtcNow.AddMinutes(Math.Clamp(_jwtOptions.AccessTokenMinutes, 5, 720)),
                 SigningCredentials= new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
             };
             var token = tokenHandler.CreateToken(tokendescriptor);

@@ -87,7 +87,7 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 _response.Result = null;
-                _response.Message = ex.Message;
+                _response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 _response.IsSuccess = false;
                 return _response;
             }
@@ -99,16 +99,28 @@ namespace Emp.Api.Controllers
         /// <param name="id">leave id</param>
         /// <returns>ResponseDto object contains Leave in Result prop</returns>
         [HttpGet("{id}")]
-        public ResponseDto Leaves(int id)
+        public async Task<ResponseDto> Leaves(int id)
         {
             ResponseDto response = new ResponseDto();
-            var leave = _dbContext.Leaves.AsNoTracking().Include(l => l.LeavesType).Include(e => e.Employee).FirstOrDefault(x => x.Id == id);
+            var leave = await _dbContext.Leaves.AsNoTracking().Include(l => l.LeavesType).Include(e => e.Employee).FirstOrDefaultAsync(x => x.Id == id);
 
             if (leave == null)
             {
                 response.Message = "There is no leave";
                 response.Result = null;
                 response.IsSuccess = false;
+                return response;
+            }
+
+            // The approver it is routed to may read it, as may anyone allowed to see the employee.
+            var caller = Services.EmployeeAccess.CallerEmployeeId(User);
+            var isApprover = caller != 0 && leave.ManagerId == caller;
+            if (!isApprover && !await Services.EmployeeAccess.CanViewEmployeeAsync(_dbContext, User, leave.EmployeeId))
+            {
+                response.Message = "You are not authorized to view this leave.";
+                response.Result = null;
+                response.IsSuccess = false;
+                Response.StatusCode = StatusCodes.Status403Forbidden;
                 return response;
             }
             else
@@ -122,6 +134,7 @@ namespace Emp.Api.Controllers
 
         }
         [HttpPost]
+        [RequestSizeLimit(6 * 1024 * 1024)] // 5 MB attachment + form fields
         public async Task<ResponseDto> Leaves(CreateLeaveDto createLeaveDto)
         {
             var response = new ResponseDto();
@@ -135,6 +148,17 @@ namespace Emp.Api.Controllers
                     .Select(e => e.ErrorMessage)
                     .ToList();
                 return response;
+            }
+            if (createLeaveDto.Attachment is not null)
+            {
+                var attachmentError = await Services.AttachmentRules.ValidateAsync(createLeaveDto.Attachment);
+                if (attachmentError is not null)
+                {
+                    response.IsSuccess = false;
+                    response.Message = attachmentError;
+                    response.Result = null;
+                    return response;
+                }
             }
             // Validate the employee exists and grab their department (no full-entity load).
             var emp = await _dbContext.Employees
@@ -537,7 +561,7 @@ namespace Emp.Api.Controllers
             {
                 response.Result = null;
                 response.IsSuccess = false;
-                response.Message = $"Error: {ex.Message}";
+                response.Message = $"Error: {Emp.Api.Services.ErrorMessages.From(ex)}";
             }
             return response;
         }
@@ -589,7 +613,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                response.Message=ex.Message;
+                response.Message=Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result=null;
                 response.IsSuccess = false;
                 return response;
@@ -711,7 +735,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
             }
             return response;
         }
@@ -723,6 +747,13 @@ namespace Emp.Api.Controllers
         public async Task<ResponseDto> GetLeaveBalance(int employeeId)
         {
             var response = new ResponseDto();
+            if (!await Services.EmployeeAccess.CanViewEmployeeAsync(_dbContext, User, employeeId))
+            {
+                response.IsSuccess = false;
+                response.Message = "You are not authorized to view this balance.";
+                Response.StatusCode = StatusCodes.Status403Forbidden;
+                return response;
+            }
             try
             {
                 var year = DateTime.UtcNow.Year;
@@ -760,7 +791,7 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 response.IsSuccess = false;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
             }
             return response;

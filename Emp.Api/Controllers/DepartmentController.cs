@@ -153,6 +153,7 @@ namespace Emp.Api.Controllers
             });
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("GetEmployeeOfDepartments/{id}")]
         public async Task<ActionResult<ResponseDto>> GetEmployeeOfDepartments(int id)
         {
@@ -190,7 +191,7 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 string message =  "An error occures while retreiving employees";
-                message += ex.Message;
+                message += Emp.Api.Services.ErrorMessages.From(ex);
                 _response.Message = message;
                 _response.IsSuccess = false;
                 _response.Result = false;
@@ -199,6 +200,7 @@ namespace Emp.Api.Controllers
         }
 
         //export employees of department into excel file
+        [Authorize(Roles = "Admin")]
         [HttpGet("{id}/employees/export")]
         public async Task<IActionResult> ExportEmployeesToExcel(int id)
         {
@@ -335,7 +337,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Error generating PDF: {ex.Message}");
+                return StatusCode(500, $"Error generating PDF: {Emp.Api.Services.ErrorMessages.From(ex)}");
             }
         }
         /// <summary>
@@ -485,7 +487,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 return response;
             }
         }

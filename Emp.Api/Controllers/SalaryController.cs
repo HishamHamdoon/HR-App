@@ -57,7 +57,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
                 response.IsSuccess = false;
                 return response;
@@ -112,7 +112,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
                 response.IsSuccess = false;
                 return response;
@@ -180,7 +180,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
                 response.IsSuccess = false;
                 return response;
@@ -235,7 +235,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
                 response.IsSuccess = false;
                 return response;
@@ -275,7 +275,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
                 response.IsSuccess = false;
                 return response;

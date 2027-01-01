@@ -57,7 +57,12 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
   }
 
   Future<void> _pickAttachment() async {
-    final result = await FilePicker.platform.pickFiles(withReadStream: false);
+    // Match the API's accepted types (AttachmentRules) so users can't pick a file it rejects.
+    final result = await FilePicker.platform.pickFiles(
+      withReadStream: false,
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+    );
     if (result != null && result.files.isNotEmpty) {
       setState(() => _attachment = result.files.first);
     }

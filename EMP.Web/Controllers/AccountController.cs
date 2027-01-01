@@ -129,27 +129,6 @@ namespace EMP.Web.Controllers
         //    return RedirectToAction("Index", "Home");
         //}
 
-        [HttpGet]
-        public IActionResult Register() => View();
-
-        [HttpPost]
-        public async Task<IActionResult> Register(LoginRequestDto model)
-        {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(model), Encoding.UTF8, "application/json");
-            var response = await _httpClient.PostAsync($"{Emp.Web.Utility.SD.ApiBaseUrl}/api/Auth/register", content);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                ModelState.AddModelError("", "Registration failed.");
-                return View(model);
-            }
-
-            return RedirectToAction("Login");
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout(bool timedOut = false)

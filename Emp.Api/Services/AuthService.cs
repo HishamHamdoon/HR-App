@@ -173,7 +173,7 @@ namespace Emp.Api.Services
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                _response.Message = $"Registration failed: {ex.Message}";
+                _response.Message = $"Registration failed: {Emp.Api.Services.ErrorMessages.From(ex)}";
                 _response.IsSuccess = false;
                 _response.Result = null;
                 return _response;

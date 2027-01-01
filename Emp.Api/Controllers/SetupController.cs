@@ -39,7 +39,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 return response;
             }
         }
@@ -76,7 +76,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
             }
 
             return response;
@@ -102,7 +102,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 return response;
             }
         }
@@ -126,7 +126,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 return response;
             }
         }
@@ -150,7 +150,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 return response;
             }
         }
@@ -174,7 +174,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 return response;
             }
         }
