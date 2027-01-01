@@ -15,12 +15,18 @@ namespace Emp.Api.Data
 
         public const string AdminUserName = "admin";
         public const string AdminEmail = "admin@admin.com";
-        public const string AdminPassword = "admin";
 
-        public static async Task SeedAsync(IServiceProvider services)
+        // Development-only fallback for the seeded admin. Outside Development the first
+        // install must supply Seed:AdminPassword (env: Seed__AdminPassword), which has to
+        // satisfy the password policy; the admin is then forced to change it at first login.
+        public const string DevAdminPassword = "admin";
+        public const string AdminPasswordConfigKey = "Seed:AdminPassword";
+
+        public static async Task SeedAsync(IServiceProvider services, IConfiguration configuration, bool isDevelopment)
         {
             using var scope = services.CreateScope();
             var sp = scope.ServiceProvider;
+            var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DbInitializer));
 
             var context = sp.GetRequiredService<AppDbContext>();
             var userManager = sp.GetRequiredService<UserManager<ApplicationUser>>();
@@ -33,6 +39,15 @@ namespace Emp.Api.Data
             await context.Database.ExecuteSqlRawAsync(
                 "UPDATE Employees SET LeavingDate = NULL WHERE LeavingDate IS NOT NULL AND LeavingDate <= '0001-01-02'");
 
+            // Leave.FilePath used to hold an absolute URL built from the request host (so a leave filed
+            // on localhost stored a localhost URL no other client could resolve), and a placeholder
+            // string when there was no attachment. Both become a relative path / NULL.
+            await context.Database.ExecuteSqlRawAsync(
+                "UPDATE Leaves SET FilePath = NULL WHERE FilePath IS NULL OR FilePath NOT LIKE '%/uploads/leaves/%'");
+            await context.Database.ExecuteSqlRawAsync(
+                "UPDATE Leaves SET FilePath = SUBSTRING(FilePath, CHARINDEX('/uploads/leaves/', FilePath), LEN(FilePath)) " +
+                "WHERE FilePath LIKE '%/uploads/leaves/%' AND FilePath NOT LIKE '/uploads/leaves/%'");
+
             foreach (var role in new[] { AdminRole, EmployeeRole })
             {
                 if (!await roleManager.RoleExistsAsync(role))
@@ -41,9 +56,28 @@ namespace Emp.Api.Data
                 }
             }
 
-            if (await userManager.FindByNameAsync(AdminUserName) is not null)
+            var existingAdmin = await userManager.FindByNameAsync(AdminUserName);
+            if (existingAdmin is not null)
             {
+                // Installs seeded before this change still carry admin/admin. Outside Development,
+                // force that account through the change-password screen before it can do anything.
+                if (!isDevelopment
+                    && !existingAdmin.MustChangePassword
+                    && await userManager.CheckPasswordAsync(existingAdmin, DevAdminPassword))
+                {
+                    existingAdmin.MustChangePassword = true;
+                    await userManager.UpdateAsync(existingAdmin);
+                    logger.LogWarning("The '{User}' account still uses the default password; it must be changed at next login.", AdminUserName);
+                }
                 return;
+            }
+
+            var configuredPassword = configuration[AdminPasswordConfigKey];
+            if (string.IsNullOrWhiteSpace(configuredPassword) && !isDevelopment)
+            {
+                throw new InvalidOperationException(
+                    $"No admin account exists yet and '{AdminPasswordConfigKey}' is not set. " +
+                    "Set it (environment variable Seed__AdminPassword) to a strong initial password for the first start.");
             }
 
             var country = await context.Countries.FirstOrDefaultAsync();
@@ -98,12 +132,22 @@ namespace Emp.Api.Data
                 EmployeeId = adminEmployee.Id,
             };
 
-            // Hash the password directly so the seed bypasses the runtime password policy.
-            // This keeps the test admin (admin/admin) while still enforcing strong passwords for real users.
-            var hasher = sp.GetRequiredService<IPasswordHasher<ApplicationUser>>();
-            adminUser.PasswordHash = hasher.HashPassword(adminUser, AdminPassword);
+            IdentityResult createResult;
+            if (string.IsNullOrWhiteSpace(configuredPassword))
+            {
+                // Development only (guarded above): hash directly so the convenient admin/admin
+                // test login bypasses the password policy.
+                var hasher = sp.GetRequiredService<IPasswordHasher<ApplicationUser>>();
+                adminUser.PasswordHash = hasher.HashPassword(adminUser, DevAdminPassword);
+                createResult = await userManager.CreateAsync(adminUser);
+            }
+            else
+            {
+                // A supplied password goes through the normal policy and is single-use.
+                adminUser.MustChangePassword = true;
+                createResult = await userManager.CreateAsync(adminUser, configuredPassword);
+            }
 
-            var createResult = await userManager.CreateAsync(adminUser);
             if (!createResult.Succeeded)
             {
                 var errors = string.Join("; ", createResult.Errors.Select(e => e.Description));

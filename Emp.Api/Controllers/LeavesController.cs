@@ -7,6 +7,7 @@ using Emp.Api.Services.IServices;
 using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 
 namespace Emp.Api.Controllers
@@ -86,7 +87,7 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 _response.Result = null;
-                _response.Message = ex.Message;
+                _response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 _response.IsSuccess = false;
                 return _response;
             }
@@ -98,16 +99,28 @@ namespace Emp.Api.Controllers
         /// <param name="id">leave id</param>
         /// <returns>ResponseDto object contains Leave in Result prop</returns>
         [HttpGet("{id}")]
-        public ResponseDto Leaves(int id)
+        public async Task<ResponseDto> Leaves(int id)
         {
             ResponseDto response = new ResponseDto();
-            var leave = _dbContext.Leaves.AsNoTracking().Include(l => l.LeavesType).Include(e => e.Employee).FirstOrDefault(x => x.Id == id);
+            var leave = await _dbContext.Leaves.AsNoTracking().Include(l => l.LeavesType).Include(e => e.Employee).FirstOrDefaultAsync(x => x.Id == id);
 
             if (leave == null)
             {
                 response.Message = "There is no leave";
                 response.Result = null;
                 response.IsSuccess = false;
+                return response;
+            }
+
+            // The approver it is routed to may read it, as may anyone allowed to see the employee.
+            var caller = Services.EmployeeAccess.CallerEmployeeId(User);
+            var isApprover = caller != 0 && leave.ManagerId == caller;
+            if (!isApprover && !await Services.EmployeeAccess.CanViewEmployeeAsync(_dbContext, User, leave.EmployeeId))
+            {
+                response.Message = "You are not authorized to view this leave.";
+                response.Result = null;
+                response.IsSuccess = false;
+                Response.StatusCode = StatusCodes.Status403Forbidden;
                 return response;
             }
             else
@@ -121,6 +134,7 @@ namespace Emp.Api.Controllers
 
         }
         [HttpPost]
+        [RequestSizeLimit(6 * 1024 * 1024)] // 5 MB attachment + form fields
         public async Task<ResponseDto> Leaves(CreateLeaveDto createLeaveDto)
         {
             var response = new ResponseDto();
@@ -134,6 +148,17 @@ namespace Emp.Api.Controllers
                     .Select(e => e.ErrorMessage)
                     .ToList();
                 return response;
+            }
+            if (createLeaveDto.Attachment is not null)
+            {
+                var attachmentError = await Services.AttachmentRules.ValidateAsync(createLeaveDto.Attachment);
+                if (attachmentError is not null)
+                {
+                    response.IsSuccess = false;
+                    response.Message = attachmentError;
+                    response.Result = null;
+                    return response;
+                }
             }
             // Validate the employee exists and grab their department (no full-entity load).
             var emp = await _dbContext.Employees
@@ -270,20 +295,26 @@ namespace Emp.Api.Controllers
             await _dbContext.SaveChangesAsync();
             if (createLeaveDto.Attachment != null)
             {
-                //savedPath = await _fileService.SaveFileAsync(createLeaveDto.Attachment, "leaves");
-                string fileName = leaveModel.Id + Path.GetExtension(createLeaveDto.Attachment.FileName);
-                string filePath = @"wwwroot\uploads\leaves\" + fileName;
-                var filePathDirectory = Path.Combine(Directory.GetCurrentDirectory(), filePath);
-                using (var fileStream = new FileStream(filePathDirectory, FileMode.Create))
+                // The name carries a random suffix: naming files by leave id alone made every
+                // attachment in the system guessable, and these hold medical certificates.
+                var ext = Path.GetExtension(createLeaveDto.Attachment.FileName);
+                ext = string.Concat(ext.Where(c => char.IsLetterOrDigit(c) || c == '.'));
+                var fileName = $"{leaveModel.Id}-{Guid.NewGuid():N}{ext}";
+
+                var directory = Path.Combine(_hostEnvironment.WebRootPath, "uploads", "leaves");
+                Directory.CreateDirectory(directory);
+                using (var fileStream = new FileStream(Path.Combine(directory, fileName), FileMode.Create))
                 {
-                    createLeaveDto?.Attachment?.CopyTo(fileStream);
+                    await createLeaveDto.Attachment.CopyToAsync(fileStream);
                 }
-                var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host.Value}{HttpContext.Request.PathBase.Value}";
-                leaveModel.FilePath = baseUrl + "/uploads/leaves/" + fileName;
+
+                // Relative, not absolute: a URL built from the request host is wrong for every
+                // caller that isn't on that host. Clients read the file via GET {id}/attachment.
+                leaveModel.FilePath = "/uploads/leaves/" + fileName;
             }
             else
             {
-                leaveModel.FilePath = "https://placeholde.co/600x400";
+                leaveModel.FilePath = null;
             }
             _dbContext.Update(leaveModel);
             await _dbContext.SaveChangesAsync();
@@ -530,7 +561,7 @@ namespace Emp.Api.Controllers
             {
                 response.Result = null;
                 response.IsSuccess = false;
-                response.Message = $"Error: {ex.Message}";
+                response.Message = $"Error: {Emp.Api.Services.ErrorMessages.From(ex)}";
             }
             return response;
         }
@@ -582,7 +613,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                response.Message=ex.Message;
+                response.Message=Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result=null;
                 response.IsSuccess = false;
                 return response;
@@ -704,7 +735,7 @@ namespace Emp.Api.Controllers
             {
                 response.IsSuccess = false;
                 response.Result = null;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
             }
             return response;
         }
@@ -716,6 +747,13 @@ namespace Emp.Api.Controllers
         public async Task<ResponseDto> GetLeaveBalance(int employeeId)
         {
             var response = new ResponseDto();
+            if (!await Services.EmployeeAccess.CanViewEmployeeAsync(_dbContext, User, employeeId))
+            {
+                response.IsSuccess = false;
+                response.Message = "You are not authorized to view this balance.";
+                Response.StatusCode = StatusCodes.Status403Forbidden;
+                return response;
+            }
             try
             {
                 var year = DateTime.UtcNow.Year;
@@ -753,23 +791,56 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 response.IsSuccess = false;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
             }
             return response;
         }
 
-        [HttpPost("TestUpload")]
-        public async Task<IActionResult> TestUpload(IFormFile file)
+        /// <summary>
+        /// Streams a leave's attachment. Readable only by the employee who filed it, the manager it is
+        /// routed to, or an Admin. This is the only supported way to read an attachment: the files are
+        /// no longer served statically.
+        /// </summary>
+        [Authorize]
+        [HttpGet("{id}/attachment")]
+        public async Task<IActionResult> GetAttachment(int id)
         {
-            var path = Path.Combine(_hostEnvironment.WebRootPath, "uploads", "leaves", file.FileName);
+            var leave = await _dbContext.Leaves
+                .Where(l => l.Id == id && !l.IsDeleted)
+                .Select(l => new { l.EmployeeId, l.ManagerId, l.FilePath })
+                .FirstOrDefaultAsync();
 
-            using (var stream = new FileStream(path, FileMode.Create))
+            if (leave is null || string.IsNullOrWhiteSpace(leave.FilePath))
             {
-                await file.CopyToAsync(stream);
+                return NotFound();
             }
 
-            return Ok("Saved to: " + path);
+            int.TryParse(User.FindFirst("EmployeeId")?.Value, out var caller);
+            var isOwner = caller != 0 && caller == leave.EmployeeId;
+            var isApprover = caller != 0 && leave.ManagerId.HasValue && leave.ManagerId == caller;
+            if (!User.IsInRole("Admin") && !isOwner && !isApprover)
+            {
+                return Forbid();
+            }
+
+            // Resolve strictly inside the uploads root: FilePath is DB data, and a stored value like
+            // "../../appsettings.json" must not escape.
+            var uploadsRoot = Path.GetFullPath(Path.Combine(_hostEnvironment.WebRootPath, "uploads", "leaves"))
+                              + Path.DirectorySeparatorChar;
+            var physicalPath = Path.GetFullPath(Path.Combine(uploadsRoot, Path.GetFileName(leave.FilePath)));
+
+            if (!physicalPath.StartsWith(uploadsRoot, StringComparison.Ordinal) || !System.IO.File.Exists(physicalPath))
+            {
+                return NotFound();
+            }
+
+            if (!new FileExtensionContentTypeProvider().TryGetContentType(physicalPath, out var contentType))
+            {
+                contentType = "application/octet-stream";
+            }
+
+            return PhysicalFile(physicalPath, contentType, Path.GetFileName(physicalPath));
         }
     }
 }

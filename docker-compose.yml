@@ -27,6 +27,7 @@ services:
       JwtOptions__Issuer: "Emp.Api"
       JwtOptions__Audience: "Emp.Web"
       Licensing__Secret: "${LICENSING_SECRET}"
+      Seed__AdminPassword: "${ADMIN_INITIAL_PASSWORD}"   # first start only; must be changed at first login
       Cors__AllowedOrigins__0: "${WEB_ORIGIN}"
     volumes:
       - api-uploads:/app/wwwroot/uploads     # leave attachments survive restarts

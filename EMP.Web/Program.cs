@@ -4,6 +4,7 @@ using Emp.Web.Utility;
 using EMP.Web.Services;
 using EMP.Web.Services.IServices;
 using EMP.Web.Services.Reports;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -125,6 +126,25 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     // Secure when the request is HTTPS, relaxed on plain HTTP. This lets the app run on an
     // internal LAN over HTTP and stay secure behind a TLS-terminating reverse proxy.
     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    // The cookie carries the API's JWT. Once that token expires every API call fails, so end
+    // the Web session then too instead of leaving the user signed in but unable to do anything.
+    options.Events.OnValidatePrincipal = context =>
+    {
+        var token = context.Principal?.FindFirst("JwtToken")?.Value;
+        if (string.IsNullOrEmpty(token))
+        {
+            return Task.CompletedTask;
+        }
+        var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+        if (!handler.CanReadToken(token) || handler.ReadJwtToken(token).ValidTo <= DateTime.UtcNow)
+        {
+            context.RejectPrincipal();
+            return context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        }
+        return Task.CompletedTask;
+    };
 });
 
 // Honour X-Forwarded-* from a reverse proxy (TLS termination) so HTTPS is detected correctly.

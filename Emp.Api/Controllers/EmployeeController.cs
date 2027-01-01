@@ -114,7 +114,7 @@ namespace Emp.Api.Controllers
             {
                 _logger.LogError(ex, "Error fetching employees");
                 _response.Result = null;
-                _response.Message = ex.Message;
+                _response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 _response.IsSuccess = false;
                 return _response;
             }
@@ -180,7 +180,7 @@ namespace Emp.Api.Controllers
                 _logger.LogError(ex, "Error fetching team for manager {ManagerId}", managerId);
                 _response.Result = null;
                 _response.IsSuccess = false;
-                _response.Message = ex.Message;
+                _response.Message = Emp.Api.Services.ErrorMessages.From(ex);
             }
             return _response;
         }
@@ -214,6 +214,15 @@ namespace Emp.Api.Controllers
         {
             try
             {
+                if (!await Services.EmployeeAccess.CanViewEmployeeAsync(_dbContext, User, id))
+                {
+                    _response.Result = null;
+                    _response.IsSuccess = false;
+                    _response.Message = "You are not authorized to view this employee.";
+                    Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return _response;
+                }
+
                 var EmployeeModel = await _dbContext.Employees
                     .Include(e => e.Department)
                     .Include(e => e.JobTitle)
@@ -237,7 +246,7 @@ namespace Emp.Api.Controllers
             {
                 _response.Result = null;
                 _response.IsSuccess = false;
-                _response.Message = ex.Message.ToString();
+                _response.Message = Emp.Api.Services.ErrorMessages.From(ex);
             }
             return _response;
         }
@@ -692,7 +701,7 @@ namespace Emp.Api.Controllers
             {
                 _logger.LogError(ex, "Error fetching terminations");
                 response.IsSuccess = false;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
             }
             return response;
         }
@@ -881,7 +890,7 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 response.IsSuccess = false;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = false;
                 return response;
             }
@@ -914,7 +923,7 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 response.IsSuccess = false;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
                 return response;
             }
@@ -960,7 +969,7 @@ namespace Emp.Api.Controllers
             catch (Exception ex)
             {
                 response.IsSuccess = false;
-                response.Message = ex.Message;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
                 response.Result = null;
             }
             return response;

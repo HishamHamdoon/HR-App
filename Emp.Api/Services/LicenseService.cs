@@ -28,8 +28,9 @@ namespace Emp.Api.Services
             var secret = configuration["Licensing:Secret"];
             if (string.IsNullOrWhiteSpace(secret))
             {
-                // Fallback keeps the app runnable; override via config in real deployments.
-                secret = "CHANGE-ME-LICENSING-SECRET-0123456789ABCDEF";
+                // No fallback: a secret that ships in source lets anyone mint valid license keys.
+                // Program.cs checks this at startup, so this only guards other hosts (e.g. tests).
+                throw new InvalidOperationException("Licensing:Secret is not configured.");
             }
             _secret = Encoding.UTF8.GetBytes(secret);
         }

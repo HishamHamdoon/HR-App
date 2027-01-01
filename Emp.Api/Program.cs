@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
+using System.Text.Json;
 using System.Reflection;
 using Emp.Api.Dtos;
 
@@ -20,7 +21,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
 // Identity — enforce a real password policy for end-users and enable lockout.
-// The seeded "admin/admin" account bypasses this by hashing directly (see DbInitializer).
+// In Development only, the seeded admin/admin account bypasses this (see DbInitializer).
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
@@ -45,13 +46,37 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtOptions"));
 
 var jwtSecret = builder.Configuration["JwtOptions:Secret"];
-if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
+var publicJwtSecrets = new[]
+{
+    "dev-only-secret-do-not-use-in-production-min-32-chars-long",   // appsettings.Development.json
+    "change-this-to-a-32-plus-character-random-secret",             // .env.template placeholder
+};
+if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32
+    || (!builder.Environment.IsDevelopment() && publicJwtSecrets.Contains(jwtSecret)))
 {
     throw new InvalidOperationException(
         "JwtOptions:Secret is missing or too short (minimum 32 characters). " +
         "Set it via user-secrets, environment variable, or a secrets manager — never in source control.");
 }
 var key = Encoding.UTF8.GetBytes(jwtSecret);
+
+// Licensing secret: required, and outside Development it must not be one of the values that
+// have been committed to this repository (anyone with the source could mint license keys).
+var licensingSecret = builder.Configuration["Licensing:Secret"];
+var publicLicensingSecrets = new[]
+{
+    "vS-HRMS-LICENSING-SECRET-CHANGE-IN-PRODUCTION-7f3a",
+    "CHANGE-ME-LICENSING-SECRET-0123456789ABCDEF",
+    "change-this-licensing-secret-keep-it-private",
+    "change-this-to-a-32-plus-character-private-licensing-secret", // .env.template placeholder
+};
+if (string.IsNullOrWhiteSpace(licensingSecret) || licensingSecret.Length < 32
+    || (!builder.Environment.IsDevelopment() && publicLicensingSecrets.Contains(licensingSecret)))
+{
+    throw new InvalidOperationException(
+        "Licensing:Secret is missing, shorter than 32 characters, or a publicly known default. " +
+        "Set a private value via environment variable (Licensing__Secret) or a secrets manager.");
+}
 
 // Authentication
 builder.Services.AddAuthentication(options =>
@@ -85,7 +110,14 @@ builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<ILicenseService, LicenseService>();
 builder.Services.AddSingleton<IFileService, FileService>();
 
-builder.Services.AddControllers();
+// camelCase is already the System.Text.Json default, but clients (the Flutter app especially) bind to
+// these names, so pin it rather than leave the wire format to a framework default.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -148,7 +180,9 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
-await DbInitializer.SeedAsync(app.Services);
+ErrorMessages.Configure(app.Environment.IsDevelopment(), app.Services.GetRequiredService<ILoggerFactory>());
+
+await DbInitializer.SeedAsync(app.Services, app.Configuration, app.Environment.IsDevelopment());
 
 // Create the 30-day trial on first run.
 using (var licenseScope = app.Services.CreateScope())
@@ -182,10 +216,26 @@ if (app.Environment.IsDevelopment())
 app.UseCors("MyPolicy");
 
 app.UseRouting();
+
+// Leave attachments live under wwwroot (the api-uploads volume mounts there), but they are private:
+// they were readable by anyone who could reach the API, and enumerable because each file was named
+// after its leave id. Serve them only through GET api/Leaves/{id}/attachment, which authorizes the
+// caller. This block must stay ahead of UseStaticFiles. Nothing under /uploads is public.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/uploads", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+    await next();
+});
+
 app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<MustChangePasswordMiddleware>();
 
 app.MapControllers();
 app.MapHealthChecks("/health");

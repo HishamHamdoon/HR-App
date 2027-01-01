@@ -43,7 +43,9 @@ namespace Emp.Api.Controllers
         //    if (token == null) return Unauthorized("Invalid credentials");
         //    return Ok(token);
         //}
-        [AllowAnonymous]
+        // Accounts are created by HR (the Web "new employee" flow), never by self sign-up:
+        // an anonymous register endpoint let anyone on the network mint a working login.
+        [Authorize(Roles = "Admin")]
         [HttpPost("register")]
         public async Task<ActionResult<string>> Register([FromBody] RegisterDto model)
         {
@@ -65,7 +67,7 @@ namespace Emp.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(Emp.Api.Services.ErrorMessages.From(ex));
             }
         }
         [AllowAnonymous]
@@ -95,7 +97,7 @@ namespace Emp.Api.Controllers
             {
                 _response.Result = null;
                 _response.IsSuccess = false;
-                _response.Message = $"An error occured:{ex.Message}";
+                _response.Message = $"An error occured:{Emp.Api.Services.ErrorMessages.From(ex)}";
                 return StatusCode(500, _response);
                
             }
@@ -118,6 +120,36 @@ namespace Emp.Api.Controllers
                 _response.Message = "Something wen wrong";
             }
             return Ok(_response);
+        }
+
+        /// <summary>Exchanges a refresh token for a new access token (rotates the refresh token).</summary>
+        [AllowAnonymous]
+        [HttpPost("refresh")]
+        public async Task<ResponseDto> Refresh([FromBody] RefreshRequestDto model)
+        {
+            if (string.IsNullOrWhiteSpace(model?.RefreshToken))
+            {
+                return new ResponseDto { IsSuccess = false, Message = "Refresh token is required." };
+            }
+
+            var result = await _authService.Refresh(model.RefreshToken);
+            if (result is null || string.IsNullOrEmpty(result.Token))
+            {
+                return new ResponseDto { IsSuccess = false, Message = "Invalid or expired refresh token." };
+            }
+            return new ResponseDto { IsSuccess = true, Result = result };
+        }
+
+        /// <summary>Revokes a refresh token so it can no longer be used (sign-out).</summary>
+        [Authorize]
+        [HttpPost("logout")]
+        public async Task<ResponseDto> Logout([FromBody] RefreshRequestDto model)
+        {
+            if (!string.IsNullOrWhiteSpace(model?.RefreshToken))
+            {
+                await _authService.RevokeRefreshTokenAsync(model.RefreshToken);
+            }
+            return new ResponseDto { IsSuccess = true, Message = "Signed out." };
         }
 
         [Authorize]
