@@ -180,4 +180,24 @@
   <data name="SecondsSuffix" xml:space="preserve"><value>seconds.</value></data>
   <data name="ExtendSession" xml:space="preserve"><value>Extend session</value></data>
   <data name="TerminateSession" xml:space="preserve"><value>Terminate session</value></data>
+  <data name="MyPayslips" xml:space="preserve"><value>My Payslips</value></data>
+  <data name="MyPayslipsSubtitle" xml:space="preserve"><value>Your current salary and monthly payslips</value></data>
+  <data name="CurrentSalary" xml:space="preserve"><value>Current Salary</value></data>
+  <data name="BasicSalary" xml:space="preserve"><value>Basic Salary</value></data>
+  <data name="GrossSalary" xml:space="preserve"><value>Gross Salary</value></data>
+  <data name="NetSalary" xml:space="preserve"><value>Net Salary</value></data>
+  <data name="EffectiveFrom" xml:space="preserve"><value>Effective from</value></data>
+  <data name="NoSalaryConfigured" xml:space="preserve"><value>No salary is configured for your account</value></data>
+  <data name="NoSalaryConfiguredHint" xml:space="preserve"><value>Please contact HR if you think this is a mistake.</value></data>
+  <data name="PayslipHistory" xml:space="preserve"><value>Payslip History</value></data>
+  <data name="Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Unpaid" xml:space="preserve"><value>Unpaid</value></data>
+  <data name="ViewPayslip" xml:space="preserve"><value>View</value></data>
+  <data name="NoPayslipsYet" xml:space="preserve"><value>No payslips yet</value></data>
+  <data name="NoPayslipsYetHint" xml:space="preserve"><value>Payslips appear here once payroll is generated for the month.</value></data>
+  <data name="Payslip" xml:space="preserve"><value>Payslip</value></data>
+  <data name="PrintPayslip" xml:space="preserve"><value>Print</value></data>
+  <data name="GeneratedOn" xml:space="preserve"><value>Generated on</value></data>
+  <data name="Amount" xml:space="preserve"><value>Amount</value></data>
 </root>

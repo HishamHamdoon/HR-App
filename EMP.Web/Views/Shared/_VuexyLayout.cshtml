@@ -155,6 +155,12 @@
                                 <div>@L["Salaries"]</div>
                             </a>
                         </li>
+                        <li class="menu-item @Active("Payslips")">
+                            <a asp-controller="Payslips" asp-action="Index" class="menu-link">
+                                <i class="menu-icon icon-base ti tabler-file-invoice"></i>
+                                <div>@L["MyPayslips"]</div>
+                            </a>
+                        </li>
                         <li class="menu-header small"><span class="menu-header-text">@L["System"]</span></li>
                         <li class="menu-item @Active("Reports")">
                             <a asp-controller="Reports" asp-action="Index" class="menu-link">
@@ -199,6 +205,12 @@
                             <a asp-controller="Leaves" asp-action="EmployeeLeaves" class="menu-link">
                                 <i class="menu-icon icon-base ti tabler-calendar"></i>
                                 <div>@L["MyLeaves"]</div>
+                            </a>
+                        </li>
+                        <li class="menu-item @Active("Payslips")">
+                            <a asp-controller="Payslips" asp-action="Index" class="menu-link">
+                                <i class="menu-icon icon-base ti tabler-file-invoice"></i>
+                                <div>@L["MyPayslips"]</div>
                             </a>
                         </li>
                         @if (User.HasClaim("IsManager", "true"))

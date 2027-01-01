@@ -37,6 +37,24 @@ namespace EMP.Web.Services
             });
         }
 
+        public async Task<ResponseDto> GetMySalaryAsync()
+        {
+            return await _baseService.SendAsync(new RequestDto
+            {
+                ApiType = SD.ApiType.Get,
+                Url = $"{SD.ApiBaseUrl}/api/Salary/mine"
+            });
+        }
+
+        public async Task<ResponseDto> GetMyPayrollsAsync()
+        {
+            return await _baseService.SendAsync(new RequestDto
+            {
+                ApiType = SD.ApiType.Get,
+                Url = $"{SD.ApiBaseUrl}/api/Payrolls/mine"
+            });
+        }
+
         public async Task<ResponseDto> GetSalariesAsync()
         {
             return await _baseService.SendAsync(new RequestDto

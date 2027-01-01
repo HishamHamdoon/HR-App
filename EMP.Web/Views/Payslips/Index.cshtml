@@ -1,0 +1,124 @@
+@using EMP.Web.Views.ViewModels
+@model MyPayslipsVM
+@{
+    Layout = "_VuexyLayout";
+    ViewData["Title"] = L["MyPayslips"].Value;
+    var salary = Model.CurrentSalary;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-6">
+    <div>
+        <h4 class="mb-1">@L["MyPayslips"]</h4>
+        <p class="mb-0 text-body-secondary">@L["MyPayslipsSubtitle"]</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Notice))
+{
+    <div class="alert alert-warning" role="alert">@Model.Notice</div>
+}
+
+<div class="card mb-6">
+    <div class="card-header">
+        <h5 class="card-title mb-0">@L["CurrentSalary"]</h5>
+    </div>
+    <div class="card-body">
+        @if (salary is null)
+        {
+            <div class="text-center py-4">
+                <i class="icon-base ti tabler-cash-off mb-2" style="font-size:2.5rem;opacity:.4;"></i>
+                <h6 class="mb-1">@L["NoSalaryConfigured"]</h6>
+                <p class="text-body-secondary mb-0">@L["NoSalaryConfiguredHint"]</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="border rounded p-3 h-100">
+                        <small class="text-body-secondary d-block mb-1">@L["BasicSalary"]</small>
+                        <h5 class="mb-0">@PayslipFormat.Amount(salary.BasicSalary)</h5>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="border rounded p-3 h-100">
+                        <small class="text-body-secondary d-block mb-1">@L["Allowances"]</small>
+                        <h5 class="mb-0 text-success">+ @PayslipFormat.Amount(salary.Allowances)</h5>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="border rounded p-3 h-100">
+                        <small class="text-body-secondary d-block mb-1">@L["Deductions"]</small>
+                        <h5 class="mb-0 text-danger">− @PayslipFormat.Amount(salary.Deductions)</h5>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="border rounded p-3 h-100 bg-label-primary">
+                        <small class="d-block mb-1">@L["NetSalary"]</small>
+                        <h5 class="mb-0">@PayslipFormat.Amount(salary.NetSalary)</h5>
+                    </div>
+                </div>
+            </div>
+            <small class="text-body-secondary d-block mt-3">
+                @L["EffectiveFrom"] @PayslipFormat.Date(salary.EffectiveDate)
+            </small>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">@L["PayslipHistory"]</h5>
+    </div>
+    <div class="card-datatable table-responsive">
+        @if (Model.Payslips.Any())
+        {
+            <table class="table table-hover border-top" data-paginate="12">
+                <thead>
+                    <tr>
+                        <th>@L["Month"]</th>
+                        <th class="text-end">@L["GrossSalary"]</th>
+                        <th class="text-end">@L["Deductions"]</th>
+                        <th class="text-end">@L["NetSalary"]</th>
+                        <th>@L["Status"]</th>
+                        <th class="text-end">@L["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Payslips)
+                    {
+                        <tr>
+                            <td><span class="fw-medium">@PayslipFormat.Month(p.SalaryMonth)</span></td>
+                            <td class="text-end">@PayslipFormat.Amount(p.GrossSalary)</td>
+                            <td class="text-end">@PayslipFormat.Amount(p.Deductions)</td>
+                            <td class="text-end fw-medium">@PayslipFormat.Amount(p.NetSalary)</td>
+                            <td>
+                                @if (p.IsPaid)
+                                {
+                                    <span class="badge rounded-pill bg-label-success">@L["Paid"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-label-warning">@L["Unpaid"]</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-label-primary">
+                                    <i class="icon-base ti tabler-file-invoice me-1"></i>@L["ViewPayslip"]
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="text-center p-6">
+                <i class="icon-base ti tabler-file-off mb-2" style="font-size:2.5rem;opacity:.4;"></i>
+                <h6 class="mb-1">@L["NoPayslipsYet"]</h6>
+                <p class="text-body-secondary mb-0">@L["NoPayslipsYetHint"]</p>
+            </div>
+        }
+    </div>
+</div>

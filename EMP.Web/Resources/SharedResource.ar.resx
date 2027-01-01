@@ -180,4 +180,24 @@
   <data name="SecondsSuffix" xml:space="preserve"><value>ثانية.</value></data>
   <data name="ExtendSession" xml:space="preserve"><value>تمديد الجلسة</value></data>
   <data name="TerminateSession" xml:space="preserve"><value>إنهاء الجلسة</value></data>
+  <data name="MyPayslips" xml:space="preserve"><value>قسائم راتبي</value></data>
+  <data name="MyPayslipsSubtitle" xml:space="preserve"><value>راتبك الحالي وقسائم الراتب الشهرية</value></data>
+  <data name="CurrentSalary" xml:space="preserve"><value>الراتب الحالي</value></data>
+  <data name="BasicSalary" xml:space="preserve"><value>الراتب الأساسي</value></data>
+  <data name="GrossSalary" xml:space="preserve"><value>إجمالي الراتب</value></data>
+  <data name="NetSalary" xml:space="preserve"><value>صافي الراتب</value></data>
+  <data name="EffectiveFrom" xml:space="preserve"><value>ساري من</value></data>
+  <data name="NoSalaryConfigured" xml:space="preserve"><value>لم يتم إعداد راتب لحسابك</value></data>
+  <data name="NoSalaryConfiguredHint" xml:space="preserve"><value>يرجى التواصل مع الموارد البشرية إذا كنت تعتقد أن هذا خطأ.</value></data>
+  <data name="PayslipHistory" xml:space="preserve"><value>سجل قسائم الراتب</value></data>
+  <data name="Month" xml:space="preserve"><value>الشهر</value></data>
+  <data name="Paid" xml:space="preserve"><value>مدفوع</value></data>
+  <data name="Unpaid" xml:space="preserve"><value>غير مدفوع</value></data>
+  <data name="ViewPayslip" xml:space="preserve"><value>عرض</value></data>
+  <data name="NoPayslipsYet" xml:space="preserve"><value>لا توجد قسائم راتب بعد</value></data>
+  <data name="NoPayslipsYetHint" xml:space="preserve"><value>تظهر قسائم الراتب هنا بعد إصدار مسير الرواتب للشهر.</value></data>
+  <data name="Payslip" xml:space="preserve"><value>قسيمة الراتب</value></data>
+  <data name="PrintPayslip" xml:space="preserve"><value>طباعة</value></data>
+  <data name="GeneratedOn" xml:space="preserve"><value>تاريخ الإصدار</value></data>
+  <data name="Amount" xml:space="preserve"><value>المبلغ</value></data>
 </root>

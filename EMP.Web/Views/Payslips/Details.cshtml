@@ -1,0 +1,92 @@
+@using EMP.Web.Views.ViewModels
+@model PayslipVM
+@{
+    Layout = "_VuexyLayout";
+    var p = Model.Payslip;
+    var month = PayslipFormat.Month(p.SalaryMonth);
+    ViewData["Title"] = $"{L["Payslip"].Value} — {month}";
+    // Earnings breakdown comes from the current salary record when its totals still match
+    // this payslip; otherwise (salary changed since) only the payslip's own totals are shown.
+    var s = Model.Salary;
+    var breakdownMatches = s is not null && s.BasicSalary + s.Allowances == p.GrossSalary && s.Deductions == p.Deductions;
+}
+
+<style>
+    @@media print {
+        .layout-menu, .layout-navbar, .content-footer, .d-print-none { display: none !important; }
+        .layout-page { padding: 0 !important; margin: 0 !important; }
+        .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-6 d-print-none">
+    <a asp-action="Index" class="btn btn-label-secondary">
+        <i class="icon-base ti tabler-arrow-left me-1"></i>@L["Back"]
+    </a>
+    <button type="button" class="btn btn-primary" onclick="window.print()">
+        <i class="icon-base ti tabler-printer me-1"></i>@L["PrintPayslip"]
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body p-6">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-4 mb-6">
+            <div>
+                @if (!string.IsNullOrEmpty(Model.Company.LogoBase64))
+                {
+                    <img src="data:image/png;base64,@Model.Company.LogoBase64" alt="" style="height:48px;max-width:180px;object-fit:contain;" class="mb-2" />
+                }
+                <h5 class="mb-1">@Model.Company.CompanyName</h5>
+                @if (!string.IsNullOrEmpty(Model.Company.Address)) { <div class="text-body-secondary">@Model.Company.Address</div> }
+                @if (!string.IsNullOrEmpty(Model.Company.Phone)) { <div class="text-body-secondary">@Model.Company.Phone</div> }
+            </div>
+            <div class="text-end">
+                <h4 class="mb-1">@L["Payslip"]</h4>
+                <div class="fw-medium">@month</div>
+                @if (p.IsPaid)
+                {
+                    <span class="badge rounded-pill bg-label-success mt-2">@L["Paid"]</span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill bg-label-warning mt-2">@L["Unpaid"]</span>
+                }
+            </div>
+        </div>
+
+        <div class="row mb-6">
+            <div class="col-sm-6">
+                <small class="text-body-secondary d-block">@L["Employee"]</small>
+                <div class="fw-medium">@Model.EmployeeName</div>
+            </div>
+            <div class="col-sm-6 text-sm-end">
+                <small class="text-body-secondary d-block">@L["GeneratedOn"]</small>
+                <div class="fw-medium">@PayslipFormat.Date(p.GeneratedAt)</div>
+            </div>
+        </div>
+
+        <table class="table border-top mb-0">
+            <thead>
+                <tr>
+                    <th>@L["Description"]</th>
+                    <th class="text-end">@L["Amount"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (breakdownMatches)
+                {
+                    <tr><td>@L["BasicSalary"]</td><td class="text-end">@PayslipFormat.Amount(s!.BasicSalary)</td></tr>
+                    <tr><td>@L["Allowances"]</td><td class="text-end">@PayslipFormat.Amount(s.Allowances)</td></tr>
+                }
+                <tr class="fw-medium"><td>@L["GrossSalary"]</td><td class="text-end">@PayslipFormat.Amount(p.GrossSalary)</td></tr>
+                <tr><td>@L["Deductions"]</td><td class="text-end text-danger">− @PayslipFormat.Amount(p.Deductions)</td></tr>
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <th class="fs-6">@L["NetSalary"]</th>
+                    <th class="text-end fs-5">@PayslipFormat.Amount(p.NetSalary)</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

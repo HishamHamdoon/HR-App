@@ -11,5 +11,10 @@ namespace EMP.Web.Services.IServices
         Task<ResponseDto> GetSalaryAsync(int id);
         Task<ResponseDto> DeleteSalaryAsync(int id);
         Task<ResponseDto> UpdateSalaryAsync(SalaryDto salaryDto);
+
+        /// <summary>The signed-in employee's own salary (GET api/Salary/mine).</summary>
+        Task<ResponseDto> GetMySalaryAsync();
+        /// <summary>The signed-in employee's own payslips, newest first (GET api/Payrolls/mine).</summary>
+        Task<ResponseDto> GetMyPayrollsAsync();
     }
 }
