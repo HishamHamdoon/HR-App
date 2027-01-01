@@ -12,6 +12,20 @@ namespace EMP.Web.Views.ViewModels
         public string? Notice { get; set; }
     }
 
+    /// <summary>The admin Payroll page: every payslip of one month plus its totals.</summary>
+    public class PayrollMonthVM
+    {
+        public DateTime Month { get; set; }
+        public List<PayrollDto> Payslips { get; set; } = new();
+
+        public int PaidCount => Payslips.Count(p => p.IsPaid);
+        public int UnpaidCount => Payslips.Count(p => !p.IsPaid);
+        public decimal TotalGross => Payslips.Sum(p => p.GrossSalary);
+        public decimal TotalDeductions => Payslips.Sum(p => p.Deductions);
+        public decimal TotalNet => Payslips.Sum(p => p.NetSalary);
+        public decimal UnpaidNet => Payslips.Where(p => !p.IsPaid).Sum(p => p.NetSalary);
+    }
+
     /// <summary>One printable payslip.</summary>
     public class PayslipVM
     {

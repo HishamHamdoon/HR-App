@@ -1,0 +1,136 @@
+@using System.Globalization
+@using EMP.Web.Views.ViewModels
+@model PayrollMonthVM
+@{
+    Layout = "_VuexyLayout";
+    ViewData["Title"] = L["Payroll"].Value;
+    var monthValue = Model.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+    var monthLabel = PayslipFormat.Month(Model.Month);
+    var hasPayslips = Model.Payslips.Any();
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-6">
+    <div>
+        <h4 class="mb-1">@L["Payroll"]</h4>
+        <p class="mb-0 text-body-secondary">@L["PayrollSubtitle"]</p>
+    </div>
+    <form method="get" asp-action="Index" class="d-flex align-items-center gap-2">
+        <label for="month" class="form-label mb-0 text-nowrap">@L["Month"]</label>
+        <input type="month" id="month" name="month" value="@monthValue" class="form-control" style="max-width:190px;" onchange="this.form.submit()" />
+    </form>
+</div>
+
+<div class="row g-6 mb-6">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100"><div class="card-body">
+            <small class="text-body-secondary d-block mb-1">@L["Payslips"]</small>
+            <h4 class="mb-0">@Model.Payslips.Count</h4>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100"><div class="card-body">
+            <small class="text-body-secondary d-block mb-1">@L["GrossSalary"]</small>
+            <h4 class="mb-0">@PayslipFormat.Amount(Model.TotalGross)</h4>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100"><div class="card-body">
+            <small class="text-body-secondary d-block mb-1">@L["NetSalary"]</small>
+            <h4 class="mb-0">@PayslipFormat.Amount(Model.TotalNet)</h4>
+            <small class="text-body-secondary">@L["Deductions"]: @PayslipFormat.Amount(Model.TotalDeductions)</small>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100"><div class="card-body">
+            <small class="text-body-secondary d-block mb-1">@L["Paid"] / @L["Unpaid"]</small>
+            <h4 class="mb-0"><span class="text-success">@Model.PaidCount</span> / <span class="text-warning">@Model.UnpaidCount</span></h4>
+            @if (Model.UnpaidCount > 0)
+            {
+                <small class="text-body-secondary">@L["StillToPay"]: @PayslipFormat.Amount(Model.UnpaidNet)</small>
+            }
+        </div></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <h5 class="card-title mb-0">@monthLabel</h5>
+        <div class="d-flex gap-2">
+            <form method="post" asp-action="Generate" onsubmit="return confirm('@L["ConfirmGeneratePayroll"].Value');">
+                <input type="hidden" name="month" value="@monthValue" />
+                <button type="submit" class="btn btn-label-primary">
+                    <i class="icon-base ti tabler-calculator me-1"></i>@L["GeneratePayroll"]
+                </button>
+            </form>
+            @if (Model.UnpaidCount > 0)
+            {
+                <form method="post" asp-action="MarkAllPaid" onsubmit="return confirm('@L["ConfirmMarkAllPaid"].Value');">
+                    <input type="hidden" name="month" value="@monthValue" />
+                    <button type="submit" class="btn btn-success">
+                        <i class="icon-base ti tabler-checks me-1"></i>@L["MarkAllPaid"]
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+    <div class="card-datatable table-responsive">
+        @if (hasPayslips)
+        {
+            <table class="table table-hover border-top" data-paginate="10" data-search>
+                <thead>
+                    <tr>
+                        <th>@L["Employee"]</th>
+                        <th>@L["Department"]</th>
+                        <th class="text-end">@L["GrossSalary"]</th>
+                        <th class="text-end">@L["Deductions"]</th>
+                        <th class="text-end">@L["NetSalary"]</th>
+                        <th>@L["Status"]</th>
+                        <th class="text-end">@L["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Payslips)
+                    {
+                        <tr>
+                            <td class="fw-medium">@p.EmployeeName</td>
+                            <td>@p.DepartmentName</td>
+                            <td class="text-end">@PayslipFormat.Amount(p.GrossSalary)</td>
+                            <td class="text-end">@PayslipFormat.Amount(p.Deductions)</td>
+                            <td class="text-end fw-medium">@PayslipFormat.Amount(p.NetSalary)</td>
+                            <td>
+                                @if (p.IsPaid)
+                                {
+                                    <span class="badge rounded-pill bg-label-success">@L["Paid"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-label-warning">@L["Unpaid"]</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (!p.IsPaid)
+                                {
+                                    <form method="post" asp-action="MarkPaid" class="d-inline">
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <input type="hidden" name="month" value="@monthValue" />
+                                        <button type="submit" class="btn btn-sm btn-label-success">
+                                            <i class="icon-base ti tabler-check me-1"></i>@L["MarkPaid"]
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="text-center p-6">
+                <i class="icon-base ti tabler-file-off mb-2" style="font-size:2.5rem;opacity:.4;"></i>
+                <h6 class="mb-1">@L["NoPayrollForMonth"]</h6>
+                <p class="text-body-secondary mb-0">@L["NoPayrollForMonthHint"]</p>
+            </div>
+        }
+    </div>
+</div>

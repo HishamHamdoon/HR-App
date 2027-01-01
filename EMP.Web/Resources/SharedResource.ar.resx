@@ -200,4 +200,15 @@
   <data name="PrintPayslip" xml:space="preserve"><value>طباعة</value></data>
   <data name="GeneratedOn" xml:space="preserve"><value>تاريخ الإصدار</value></data>
   <data name="Amount" xml:space="preserve"><value>المبلغ</value></data>
+  <data name="Payroll" xml:space="preserve"><value>مسير الرواتب</value></data>
+  <data name="PayrollSubtitle" xml:space="preserve"><value>إصدار مسير الرواتب الشهري ومراجعة القسائم وتسجيل الدفع</value></data>
+  <data name="Payslips" xml:space="preserve"><value>قسائم الراتب</value></data>
+  <data name="StillToPay" xml:space="preserve"><value>المتبقي للدفع</value></data>
+  <data name="GeneratePayroll" xml:space="preserve"><value>إصدار مسير الرواتب</value></data>
+  <data name="ConfirmGeneratePayroll" xml:space="preserve"><value>إصدار قسائم هذا الشهر لكل موظف لديه راتب ولم تصدر قسيمته بعد؟</value></data>
+  <data name="MarkAllPaid" xml:space="preserve"><value>تعيين الكل كمدفوع</value></data>
+  <data name="ConfirmMarkAllPaid" xml:space="preserve"><value>تعيين جميع القسائم غير المدفوعة لهذا الشهر كمدفوعة؟</value></data>
+  <data name="MarkPaid" xml:space="preserve"><value>تعيين كمدفوع</value></data>
+  <data name="NoPayrollForMonth" xml:space="preserve"><value>لا يوجد مسير رواتب لهذا الشهر بعد</value></data>
+  <data name="NoPayrollForMonthHint" xml:space="preserve"><value>استخدم زر إصدار مسير الرواتب لإنشاء قسائم لكل موظف على رأس العمل هذا الشهر ولديه راتب.</value></data>
 </root>

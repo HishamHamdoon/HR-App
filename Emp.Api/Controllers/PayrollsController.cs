@@ -64,6 +64,80 @@ namespace Emp.Api.Controllers
             await _dbContext.SaveChangesAsync();
             return true;
         }
+        /// <summary>All payslips for one month (any day in the month), ordered by employee name.</summary>
+        [Authorize(Roles = "Admin")]
+        [HttpGet("by-month")]
+        public async Task<ResponseDto> GetByMonth(DateTime month)
+        {
+            var response = new ResponseDto();
+            try
+            {
+                var firstDay = new DateTime(month.Year, month.Month, 1);
+                response.Result = await _dbContext.Payrolls
+                    .Where(p => p.SalaryMonth == firstDay)
+                    .OrderBy(p => p.Employee.Name)
+                    .Select(p => new PayrollDto
+                    {
+                        Id = p.Id,
+                        EmployeeId = p.EmployeeId,
+                        EmployeeName = p.Employee != null ? p.Employee.Name : string.Empty,
+                        DepartmentName = p.Employee != null && p.Employee.Department != null ? p.Employee.Department.Name : null,
+                        GrossSalary = p.GrossSalary,
+                        Deductions = p.Deductions,
+                        NetSalary = p.NetSalary,
+                        SalaryMonth = p.SalaryMonth,
+                        IsPaid = p.IsPaid,
+                        GeneratedAt = p.GeneratedAt
+                    })
+                    .ToListAsync();
+                response.IsSuccess = true;
+                response.Message = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                response.IsSuccess = false;
+                response.Message = Emp.Api.Services.ErrorMessages.From(ex);
+            }
+            return response;
+        }
+
+        /// <summary>Marks one payslip as paid. Idempotent.</summary>
+        [Authorize(Roles = "Admin")]
+        [HttpPost("{id:int}/mark-paid")]
+        public async Task<ResponseDto> MarkPaid(int id)
+        {
+            var payroll = await _dbContext.Payrolls.FindAsync(id);
+            if (payroll is null)
+            {
+                Response.StatusCode = StatusCodes.Status404NotFound;
+                return new ResponseDto { IsSuccess = false, Message = "Payslip not found." };
+            }
+
+            payroll.IsPaid = true;
+            await _dbContext.SaveChangesAsync();
+            return new ResponseDto { IsSuccess = true, Result = 1, Message = "Payslip marked as paid." };
+        }
+
+        /// <summary>Marks every unpaid payslip of a month as paid; returns how many changed.</summary>
+        [Authorize(Roles = "Admin")]
+        [HttpPost("mark-month-paid")]
+        public async Task<ResponseDto> MarkMonthPaid(DateTime month)
+        {
+            var firstDay = new DateTime(month.Year, month.Month, 1);
+            var unpaid = await _dbContext.Payrolls
+                .Where(p => p.SalaryMonth == firstDay && !p.IsPaid)
+                .ToListAsync();
+
+            unpaid.ForEach(p => p.IsPaid = true);
+            await _dbContext.SaveChangesAsync();
+            return new ResponseDto
+            {
+                IsSuccess = true,
+                Result = unpaid.Count,
+                Message = unpaid.Count == 0 ? "Nothing to mark: every payslip this month is already paid." : $"{unpaid.Count} payslip(s) marked as paid."
+            };
+        }
+
         [Authorize(Roles = "Admin")]
         [HttpGet("current-month-payrolls")]
         public async Task<ResponseDto> GetCurrentMonthPayrolls()
@@ -76,7 +150,7 @@ namespace Emp.Api.Controllers
 
                 var payrolls = await _dbContext.Payrolls
                     .Include(p => p.Employee) // to get employee details
-                    //.Where(p => p.SalaryMonth == firstDayOfMonth)
+                    .Where(p => p.SalaryMonth == firstDayOfMonth) // was commented out: returned every month
                     .Select(p => new PayrollDto
                     {
                         Id = p.Id,

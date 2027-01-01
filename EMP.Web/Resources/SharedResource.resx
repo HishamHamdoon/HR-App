@@ -200,4 +200,15 @@
   <data name="PrintPayslip" xml:space="preserve"><value>Print</value></data>
   <data name="GeneratedOn" xml:space="preserve"><value>Generated on</value></data>
   <data name="Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Payroll" xml:space="preserve"><value>Payroll</value></data>
+  <data name="PayrollSubtitle" xml:space="preserve"><value>Generate monthly payroll, review payslips and record payments</value></data>
+  <data name="Payslips" xml:space="preserve"><value>Payslips</value></data>
+  <data name="StillToPay" xml:space="preserve"><value>Still to pay</value></data>
+  <data name="GeneratePayroll" xml:space="preserve"><value>Generate payroll</value></data>
+  <data name="ConfirmGeneratePayroll" xml:space="preserve"><value>Generate payslips for this month for every employee with a salary who is not included yet?</value></data>
+  <data name="MarkAllPaid" xml:space="preserve"><value>Mark all paid</value></data>
+  <data name="ConfirmMarkAllPaid" xml:space="preserve"><value>Mark every unpaid payslip of this month as paid?</value></data>
+  <data name="MarkPaid" xml:space="preserve"><value>Mark paid</value></data>
+  <data name="NoPayrollForMonth" xml:space="preserve"><value>No payroll for this month yet</value></data>
+  <data name="NoPayrollForMonthHint" xml:space="preserve"><value>Use Generate payroll to create payslips for everyone employed this month who has a salary.</value></data>
 </root>

@@ -62,6 +62,7 @@ builder.Services.AddHttpClient<IRoleService, RoleService>();
 
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<ISalaryService, SalaryService>();
+builder.Services.AddScoped<IPayrollService, PayrollService>();
 builder.Services.AddScoped<ILeaveService, LeaveService>();
 builder.Services.AddScoped<ILeavesTypeService, LeaveTypeService>();
 builder.Services.AddScoped<ISectionService, SectionService>();
