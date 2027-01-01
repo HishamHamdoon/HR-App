@@ -200,17 +200,22 @@
 </div>
 
 <div class="row g-6">
-    <div class="col-md-4">
+    <div class="col-sm-6 col-md-3">
         <a asp-action="Create" asp-controller="Leaves" class="btn btn-label-primary w-100 py-3">
             <i class="icon-base ti tabler-plus me-1"></i> @L["ApplyLeave"]
         </a>
     </div>
-    <div class="col-md-4">
+    <div class="col-sm-6 col-md-3">
         <a asp-action="EmployeeLeaves" asp-controller="Leaves" class="btn btn-label-success w-100 py-3">
             <i class="icon-base ti tabler-list me-1"></i> @L["MyLeaves"]
         </a>
     </div>
-    <div class="col-md-4">
+    <div class="col-sm-6 col-md-3">
+        <a asp-action="Index" asp-controller="Payslips" class="btn btn-label-warning w-100 py-3">
+            <i class="icon-base ti tabler-file-invoice me-1"></i> @L["MyPayslips"]
+        </a>
+    </div>
+    <div class="col-sm-6 col-md-3">
         <a asp-action="Profile" asp-controller="Account" class="btn btn-label-info w-100 py-3">
             <i class="icon-base ti tabler-user me-1"></i> @L["MyProfile"]
         </a>
