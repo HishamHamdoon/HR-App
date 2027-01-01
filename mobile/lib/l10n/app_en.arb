@@ -1,0 +1,132 @@
+{
+  "@@locale": "en",
+  "appTitle": "HR-App",
+  "loading": "Loading…",
+  "loginTitle": "Sign in",
+  "username": "Username",
+  "password": "Password",
+  "signIn": "Sign in",
+  "changePasswordTitle": "Change password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm new password",
+  "save": "Save",
+  "cancel": "Cancel",
+  "retry": "Retry",
+  "signOut": "Sign out",
+  "homeTitle": "Home",
+  "welcome": "Welcome, {name}",
+  "@welcome": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "fieldRequired": "This field is required.",
+  "passwordsDoNotMatch": "The passwords do not match.",
+  "passwordChangedSignInAgain": "Password changed. Please sign in with your new password.",
+  "mustChangePasswordNotice": "You must set a new password before continuing.",
+  "profileTitle": "My profile",
+  "editProfile": "Edit profile",
+  "phone": "Phone",
+  "address": "Address",
+  "email": "Email",
+  "department": "Department",
+  "jobTitle": "Job title",
+  "country": "Country",
+  "manager": "Manager",
+  "birthDate": "Date of birth",
+  "hireDate": "Hire date",
+  "profileUpdated": "Profile updated.",
+  "notProvided": "—",
+  "leaveTitle": "Leave",
+  "leaveBalanceTab": "Balance",
+  "leaveHistoryTab": "History",
+  "requestLeave": "Request leave",
+  "leaveType": "Leave type",
+  "startDate": "Start date",
+  "endDate": "End date",
+  "halfDay": "Half day",
+  "note": "Note",
+  "attachment": "Attachment",
+  "addAttachment": "Add attachment",
+  "attachmentRequired": "This leave type requires an attachment.",
+  "submit": "Submit",
+  "remainingDays": "{days} left",
+  "@remainingDays": {
+    "placeholders": { "days": { "type": "String" } }
+  },
+  "entitlementTakenRemaining": "{entitlement} entitled · {taken} taken · {remaining} left",
+  "@entitlementTakenRemaining": {
+    "placeholders": {
+      "entitlement": { "type": "String" },
+      "taken": { "type": "String" },
+      "remaining": { "type": "String" }
+    }
+  },
+  "noLeaves": "You have no leave requests yet.",
+  "noBalances": "No leave types are configured.",
+  "statusPending": "Pending",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "endBeforeStart": "The end date cannot be before the start date.",
+  "halfDaySameDay": "A half-day leave must start and end on the same day.",
+  "minDaysRequired": "This type needs at least {min} day(s); you requested {requested}.",
+  "@minDaysRequired": {
+    "placeholders": {
+      "min": { "type": "int" },
+      "requested": { "type": "String" }
+    }
+  },
+  "maxDaysAllowed": "This type allows at most {max} day(s); you requested {requested}.",
+  "@maxDaysAllowed": {
+    "placeholders": {
+      "max": { "type": "int" },
+      "requested": { "type": "String" }
+    }
+  },
+  "leaveSubmitted": "Leave request submitted.",
+  "daysCount": "{days} day(s)",
+  "@daysCount": {
+    "placeholders": { "days": { "type": "String" } }
+  },
+  "teamLeavesTitle": "Team leaves",
+  "myTeamTitle": "My team",
+  "pendingTab": "Pending",
+  "allTab": "All",
+  "approve": "Approve",
+  "reject": "Reject",
+  "rejectReason": "Reason for rejection",
+  "reasonRequired": "A reason is required to reject.",
+  "leaveApproved": "Leave approved.",
+  "leaveRejected": "Leave rejected.",
+  "noPendingLeaves": "No leaves are waiting for your decision.",
+  "noTeamLeaves": "Your team has no leave requests.",
+  "noTeamMembers": "You have no team members.",
+  "approveConfirm": "Approve {name}'s {type} leave?",
+  "@approveConfirm": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "type": { "type": "String" }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "markAllRead": "Mark all read",
+  "noNotifications": "You have no notifications.",
+  "allCaughtUp": "All caught up.",
+  "payslipTitle": "Payslips",
+  "currentSalary": "Current salary",
+  "basicSalary": "Basic",
+  "allowances": "Allowances",
+  "deductions": "Deductions",
+  "netSalary": "Net",
+  "grossSalary": "Gross",
+  "effectiveFrom": "Effective from {date}",
+  "@effectiveFrom": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "payrollHistory": "Payroll history",
+  "paid": "Paid",
+  "unpaid": "Unpaid",
+  "noSalaryConfigured": "No salary has been configured for your account.",
+  "noPayrolls": "You have no payroll records yet."
+}
