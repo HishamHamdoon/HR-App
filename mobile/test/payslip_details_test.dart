@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,6 +150,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This payslip could not be found.'), findsOneWidget);
+  });
+
+  testWidgets('share falls back to the clipboard when sharing is unavailable', (
+    tester,
+  ) async {
+    // Make the share call fail, as it does in a browser without the Web Share API (or
+    // with no mail client for share_plus's mailto fallback). Capture the clipboard.
+    const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      shareChannel,
+      (call) async => throw PlatformException(code: 'unavailable'),
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        shareChannel,
+        null,
+      ),
+    );
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await tester.pumpWidget(_app(salary: _salary()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.share));
+    await tester.pumpAndSettle();
+
+    expect(copied, contains('Net: 11,000'));
+    expect(
+      find.text(
+        "Sharing isn't available here, so the payslip was copied to the clipboard.",
+      ),
+      findsOneWidget,
+    );
   });
 
   test('share text summarises the payslip', () {

@@ -162,5 +162,7 @@
   "close": "Close",
   "payslipDetailsTitle": "Payslip",
   "payslipNotFound": "This payslip could not be found.",
-  "generatedOn": "Generated on"
+  "generatedOn": "Generated on",
+  "payslipCopied": "Sharing isn't available here, so the payslip was copied to the clipboard.",
+  "shareFailed": "This file couldn't be shared or downloaded on this device."
 }

@@ -391,4 +391,12 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get generatedOn => 'Generated on';
+
+  @override
+  String get payslipCopied =>
+      'Sharing isn\'t available here, so the payslip was copied to the clipboard.';
+
+  @override
+  String get shareFailed =>
+      'This file couldn\'t be shared or downloaded on this device.';
 }

@@ -390,4 +390,11 @@ class AppL10nAr extends AppL10n {
 
   @override
   String get generatedOn => 'تاريخ الإصدار';
+
+  @override
+  String get payslipCopied =>
+      'المشاركة غير متاحة هنا، لذا نُسخت قسيمة الراتب إلى الحافظة.';
+
+  @override
+  String get shareFailed => 'تعذّرت مشاركة هذا الملف أو تنزيله على هذا الجهاز.';
 }

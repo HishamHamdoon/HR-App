@@ -58,8 +58,9 @@ class PayslipDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _share(BuildContext context, WidgetRef ref, Payslip p) {
+  Future<void> _share(BuildContext context, WidgetRef ref, Payslip p) async {
     final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final locale = Localizations.localeOf(context).toString();
     final company = ref.read(companyInfoProvider).value;
     final text = payslipSummary(
@@ -68,10 +69,13 @@ class PayslipDetailsScreen extends ConsumerWidget {
       payslip: p,
       companyName: company?.companyName,
     );
-    return shareText(
+    final outcome = await shareText(
       text,
       subject: '${l.payslipDetailsTitle} — ${_month(p, locale)}',
     );
+    if (outcome == ShareOutcome.copied) {
+      messenger.showSnackBar(SnackBar(content: Text(l.payslipCopied)));
+    }
   }
 }
 

@@ -808,6 +808,18 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Generated on'**
   String get generatedOn;
+
+  /// No description provided for @payslipCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing isn\'t available here, so the payslip was copied to the clipboard.'**
+  String get payslipCopied;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file couldn\'t be shared or downloaded on this device.'**
+  String get shareFailed;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

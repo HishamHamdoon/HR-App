@@ -174,7 +174,7 @@ class _AttachmentButtonState extends ConsumerState<_AttachmentButton> {
           builder: (ctx) => _ImagePreview(file: file, name: name),
         );
       } else {
-        await shareFile(file.bytes, name: name, mimeType: file.contentType);
+        await _shareOrReport(messenger, l, file, name);
       }
     } on ApiException catch (e) {
       messenger.showSnackBar(
@@ -208,6 +208,21 @@ class _AttachmentButtonState extends ConsumerState<_AttachmentButton> {
   }
 }
 
+/// Shares [file]; if the platform can neither share nor download it, says so instead of
+/// failing silently.
+Future<void> _shareOrReport(
+  ScaffoldMessengerState messenger,
+  AppL10n l,
+  DownloadedFile file,
+  String name,
+) async {
+  try {
+    await shareFile(file.bytes, name: name, mimeType: file.contentType);
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(content: Text(l.shareFailed)));
+  }
+}
+
 class _ImagePreview extends StatelessWidget {
   const _ImagePreview({required this.file, required this.name});
 
@@ -237,10 +252,11 @@ class _ImagePreview extends StatelessWidget {
             alignment: MainAxisAlignment.end,
             children: [
               TextButton.icon(
-                onPressed: () => shareFile(
-                  file.bytes,
-                  name: name,
-                  mimeType: file.contentType,
+                onPressed: () => _shareOrReport(
+                  ScaffoldMessenger.of(context),
+                  l,
+                  file,
+                  name,
                 ),
                 icon: const Icon(Icons.share),
                 label: Text(l.share),
