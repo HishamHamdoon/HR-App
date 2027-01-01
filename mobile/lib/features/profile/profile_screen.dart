@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/dates.dart';
 
+import '../../core/api/api_envelope.dart';
+import '../../core/dates.dart';
 import '../../l10n/app_localizations.dart';
 import 'employee_profile.dart';
 import 'profile_providers.dart';
@@ -203,8 +204,9 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
             address: _address.text.trim(),
           );
       if (mounted) Navigator.of(context).pop(true);
-    } on Object catch (e) {
-      setState(() => _error = '$e');
+    } on ApiException catch (e) {
+      // The server's message, not the exception's debug form ("ApiException(400): ...").
+      setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
