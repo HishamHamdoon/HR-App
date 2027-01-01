@@ -15,6 +15,6 @@ final notificationRepositoryProvider = Provider<NotificationRepository>(
 /// live update yet.
 final notificationsProvider = FutureProvider<NotificationFeed>((ref) async {
   // Re-fetch across a login/logout so a new session doesn't show the old feed.
-  ref.watch(authControllerProvider);
+  ref.watch(sessionUserProvider);
   return ref.watch(notificationRepositoryProvider).getMine();
 });

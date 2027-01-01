@@ -1,5 +1,6 @@
 import '../../core/api/api_client.dart';
 import '../../core/api/api_envelope.dart';
+import '../settings/preferences.dart';
 
 /// Auth calls against Emp.Api. Returns raw data or throws [ApiException]; it does not
 /// touch session state — [AuthController] owns that.
@@ -34,6 +35,19 @@ class AuthRepository {
     } on ApiException {
       // Ignore: local logout still proceeds.
     }
+  }
+
+  /// Saves the UI preferences on the account (`POST /api/Auth/preferences`) and returns
+  /// what the server stored, which is normalised (e.g. any unknown theme becomes light).
+  Future<UiPreferences> savePreferences(UiPreferences prefs) async {
+    final result = await _api.post(
+      '/api/Auth/preferences',
+      body: prefs.toJson(),
+    );
+    if (result is! Map) {
+      throw const ApiException('Unexpected preferences response.');
+    }
+    return UiPreferences.fromJson(Map<String, dynamic>.from(result));
   }
 
   /// Changes the password. Succeeds silently; throws with the server's message on

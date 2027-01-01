@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import '../../core/dates.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'employee_profile.dart';
@@ -50,16 +50,16 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileView extends StatelessWidget {
+class _ProfileView extends ConsumerWidget {
   const _ProfileView({required this.profile});
 
   final EmployeeProfile profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppL10n.of(context);
-    final df = DateFormat.yMMMMd(Localizations.localeOf(context).toString());
-    String date(DateTime? d) => d == null ? l.notProvided : df.format(d);
+    final dates = AppDates.of(context, ref);
+    String date(DateTime? d) => d == null ? l.notProvided : dates.longDate(d);
     String orDash(String s) => s.isEmpty ? l.notProvided : s;
 
     return ListView(

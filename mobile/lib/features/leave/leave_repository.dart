@@ -27,6 +27,21 @@ class LeaveRepository {
     return _list(result).map(LeaveRequest.fromJson).toList();
   }
 
+  /// One leave (`GET /api/Leaves/{id}`). Readable by the employee, the approver it is
+  /// routed to, and anyone allowed to see the employee (admins).
+  Future<LeaveRequest> getLeave(int id) async {
+    final result = await _api.get('/api/Leaves/$id');
+    if (result is! Map) {
+      throw const ApiException('Unexpected leave response.');
+    }
+    return LeaveRequest.fromJson(Map<String, dynamic>.from(result));
+  }
+
+  /// The leave's attachment bytes via the authorized stream (`GET /api/Leaves/{id}/attachment`:
+  /// owner, approver or admin). Attachments are not served statically.
+  Future<DownloadedFile> getAttachment(int leaveId) =>
+      _api.download('/api/Leaves/$leaveId/attachment');
+
   /// Files a new request. `multipart/form-data` because the endpoint takes an optional
   /// `IFormFile Attachment`. Field names use the C# property names; ASP.NET form binding
   /// is case-insensitive. `ManagerId` is intentionally omitted — the server resolves the
@@ -39,6 +54,7 @@ class LeaveRepository {
     required bool isHalfDay,
     String? note,
     String? attachmentPath,
+    List<int>? attachmentBytes,
     String? attachmentName,
   }) async {
     final form = FormData.fromMap({
@@ -48,7 +64,13 @@ class LeaveRepository {
       'EndDate': endDate.toIso8601String(),
       'IsHalfDay': isHalfDay ? 'true' : 'false',
       'Note': note ?? '',
-      if (attachmentPath != null)
+      // Bytes win: on web a picked file has no path, only its bytes.
+      if (attachmentBytes != null)
+        'Attachment': MultipartFile.fromBytes(
+          attachmentBytes,
+          filename: attachmentName,
+        )
+      else if (attachmentPath != null)
         'Attachment': await MultipartFile.fromFile(
           attachmentPath,
           filename: attachmentName,

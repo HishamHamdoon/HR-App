@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,7 +11,10 @@ import '../features/leave/leave_screen.dart';
 import '../features/manager/my_team_screen.dart';
 import '../features/manager/team_leaves_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/leave/leave_details_screen.dart';
+import '../features/payslip/payslip_details_screen.dart';
 import '../features/payslip/payslip_screen.dart';
+import '../features/settings/settings_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/splash/splash_screen.dart';
 
@@ -46,6 +50,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const NotificationsScreen(),
       ),
       GoRoute(path: Routes.payslip, builder: (_, _) => const PayslipScreen()),
+      GoRoute(
+        path: '${Routes.payslip}/:id',
+        builder: (_, state) => PayslipDetailsScreen(
+          payslipId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: '/leaves/:id',
+        builder: (_, state) => LeaveDetailsScreen(
+          leaveId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
     ],
   );
 });
@@ -53,14 +70,33 @@ final routerProvider = Provider<GoRouter>((ref) {
 String? _redirect(AuthController auth, GoRouterState state) {
   final loc = state.matchedLocation;
 
+  return routeRedirect(auth, loc, state.uri);
+}
+
+/// The redirect rule, separated from GoRouterState so it can be unit-tested.
+///
+/// A cold start at a deep link (a browser reload on `/payslip/2`, say) passes through the
+/// splash and possibly login; the original location rides along as `?from=` so the user
+/// ends up where they were going instead of on home. A sign-out during use does NOT carry
+/// it: the next person to sign in on the device starts from home.
+@visibleForTesting
+String? routeRedirect(AuthController auth, String loc, Uri uri) {
+  final from = _safeTarget(uri.queryParameters['from']);
+  String withFrom(String path, String? target) => target == null
+      ? path
+      : Uri(path: path, queryParameters: {'from': target}).toString();
+
   // Hold on the splash until storage has been read, so we don't flash login.
   if (!auth.isBootstrapped) {
-    return loc == Routes.splash ? null : Routes.splash;
+    return loc == Routes.splash
+        ? null
+        : withFrom(Routes.splash, _safeTarget(uri.toString()));
   }
 
   final loggedIn = auth.isLoggedIn;
   if (!loggedIn) {
-    return loc == Routes.login ? null : Routes.login;
+    if (loc == Routes.login) return null;
+    return withFrom(Routes.login, loc == Routes.splash ? from : null);
   }
 
   if (auth.mustChangePassword) {
@@ -70,9 +106,22 @@ String? _redirect(AuthController auth, GoRouterState state) {
   // Logged in and healthy: keep off the pre-auth screens. change-password is NOT bounced
   // here — a healthy user may open it voluntarily; the forced case is handled above.
   if (loc == Routes.login || loc == Routes.splash) {
-    return Routes.home;
+    return from ?? Routes.home;
   }
   return null;
+}
+
+/// Only an in-app path (no scheme/host, no protocol-relative `//`), and never a
+/// pre-auth screen, is a valid place to resume.
+String? _safeTarget(String? target) {
+  if (target == null || !target.startsWith('/') || target.startsWith('//')) {
+    return null;
+  }
+  final path = Uri.tryParse(target)?.path;
+  if (path == null || path == Routes.splash || path == Routes.login) {
+    return null;
+  }
+  return target;
 }
 
 class Routes {
@@ -87,4 +136,7 @@ class Routes {
   static const myTeam = '/my-team';
   static const notifications = '/notifications';
   static const payslip = '/payslip';
+  static const settings = '/settings';
+  static String payslipDetails(int id) => '$payslip/$id';
+  static String leaveDetails(int id) => '/leaves/$id';
 }

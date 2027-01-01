@@ -536,7 +536,7 @@ abstract class AppL10n {
   /// No description provided for @approveConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Approve {name}\'s {type} leave?'**
+  /// **'Approve {type} for {name}?'**
   String approveConfirm(String name, String type);
 
   /// No description provided for @notificationsTitle.
@@ -640,6 +640,174 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'You have no payroll records yet.'**
   String get noPayrolls;
+
+  /// No description provided for @attachmentTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The attachment is larger than {mb} MB.'**
+  String attachmentTooLarge(int mb);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeLabel;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @calendarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarLabel;
+
+  /// No description provided for @calendarGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get calendarGregorian;
+
+  /// No description provided for @calendarHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri'**
+  String get calendarHijri;
+
+  /// No description provided for @preferencesSyncedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your account, so they also apply on the web console and your other devices.'**
+  String get preferencesSyncedHint;
+
+  /// No description provided for @preferencesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your preferences: {message}'**
+  String preferencesSaveFailed(String message);
+
+  /// No description provided for @leaveDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave details'**
+  String get leaveDetailsTitle;
+
+  /// No description provided for @employeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get employeeLabel;
+
+  /// No description provided for @datesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get datesLabel;
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get durationLabel;
+
+  /// No description provided for @requestedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested on'**
+  String get requestedOn;
+
+  /// No description provided for @approverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Approver'**
+  String get approverLabel;
+
+  /// No description provided for @decidedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Decided on'**
+  String get decidedOn;
+
+  /// No description provided for @decisionNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision note'**
+  String get decisionNoteLabel;
+
+  /// No description provided for @noAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'No attachment.'**
+  String get noAttachment;
+
+  /// No description provided for @viewAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'View attachment'**
+  String get viewAttachment;
+
+  /// No description provided for @attachmentForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not allowed to open this attachment.'**
+  String get attachmentForbidden;
+
+  /// No description provided for @attachmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The attachment could not be found.'**
+  String get attachmentMissing;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @payslipDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslip'**
+  String get payslipDetailsTitle;
+
+  /// No description provided for @payslipNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This payslip could not be found.'**
+  String get payslipNotFound;
+
+  /// No description provided for @generatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated on'**
+  String get generatedOn;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

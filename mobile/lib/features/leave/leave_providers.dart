@@ -10,7 +10,7 @@ final leaveRepositoryProvider = Provider<LeaveRepository>(
 );
 
 int _employeeId(Ref ref) {
-  final id = ref.watch(authControllerProvider).claims?.employeeId;
+  final id = ref.watch(sessionUserProvider)?.employeeId;
   if (id == null) {
     throw const ApiException('No employee id in the current session.');
   }
@@ -25,6 +25,16 @@ final activeLeaveTypesProvider = FutureProvider<List<LeaveType>>((ref) async {
 
 final myLeaveBalanceProvider = FutureProvider<List<LeaveBalance>>((ref) async {
   return ref.watch(leaveRepositoryProvider).getBalance(_employeeId(ref));
+});
+
+/// One leave by id, for the details screen. Scoped to the session so a user switch
+/// never shows another user's cached leave.
+final leaveDetailsProvider = FutureProvider.family<LeaveRequest, int>((
+  ref,
+  id,
+) async {
+  ref.watch(sessionUserProvider);
+  return ref.watch(leaveRepositoryProvider).getLeave(id);
 });
 
 final myLeavesProvider = FutureProvider<List<LeaveRequest>>((ref) async {

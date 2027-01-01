@@ -102,7 +102,7 @@
   "noPendingLeaves": "No leaves are waiting for your decision.",
   "noTeamLeaves": "Your team has no leave requests.",
   "noTeamMembers": "You have no team members.",
-  "approveConfirm": "Approve {name}'s {type} leave?",
+  "approveConfirm": "Approve {type} for {name}?",
   "@approveConfirm": {
     "placeholders": {
       "name": { "type": "String" },
@@ -128,5 +128,39 @@
   "paid": "Paid",
   "unpaid": "Unpaid",
   "noSalaryConfigured": "No salary has been configured for your account.",
-  "noPayrolls": "You have no payroll records yet."
+  "noPayrolls": "You have no payroll records yet.",
+  "attachmentTooLarge": "The attachment is larger than {mb} MB.",
+  "@attachmentTooLarge": {
+    "placeholders": { "mb": { "type": "int" } }
+  },
+  "settingsTitle": "Settings",
+  "themeLabel": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageLabel": "Language",
+  "calendarLabel": "Calendar",
+  "calendarGregorian": "Gregorian",
+  "calendarHijri": "Hijri",
+  "preferencesSyncedHint": "Saved to your account, so they also apply on the web console and your other devices.",
+  "preferencesSaveFailed": "Could not save your preferences: {message}",
+  "@preferencesSaveFailed": {
+    "placeholders": { "message": { "type": "String" } }
+  },
+  "leaveDetailsTitle": "Leave details",
+  "employeeLabel": "Employee",
+  "datesLabel": "Dates",
+  "durationLabel": "Duration",
+  "requestedOn": "Requested on",
+  "approverLabel": "Approver",
+  "decidedOn": "Decided on",
+  "decisionNoteLabel": "Decision note",
+  "noAttachment": "No attachment.",
+  "viewAttachment": "View attachment",
+  "attachmentForbidden": "You are not allowed to open this attachment.",
+  "attachmentMissing": "The attachment could not be found.",
+  "share": "Share",
+  "close": "Close",
+  "payslipDetailsTitle": "Payslip",
+  "payslipNotFound": "This payslip could not be found.",
+  "generatedOn": "Generated on"
 }

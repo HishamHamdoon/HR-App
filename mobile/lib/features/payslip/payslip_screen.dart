@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../core/dates.dart';
+import '../../core/router.dart';
 import '../../l10n/app_localizations.dart';
+import 'payslip_details_screen.dart' show CompanyHeader, PaidChip;
 import 'payslip_models.dart';
 import 'payslip_providers.dart';
 
@@ -23,10 +28,18 @@ class PayslipScreen extends ConsumerWidget {
         onRefresh: () async {
           ref.invalidate(mySalaryProvider);
           ref.invalidate(myPayrollsProvider);
+          ref.invalidate(companyInfoProvider);
         },
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CompanyHeader(),
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(
               l.currentSalary,
               style: Theme.of(context).textTheme.titleMedium,
@@ -75,13 +88,13 @@ class PayslipScreen extends ConsumerWidget {
   }
 }
 
-class _SalaryCard extends StatelessWidget {
+class _SalaryCard extends ConsumerWidget {
   const _SalaryCard({required this.salary});
 
   final SalaryInfo salary;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppL10n.of(context);
     final money = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
@@ -115,9 +128,7 @@ class _SalaryCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   l.effectiveFrom(
-                    DateFormat.yMMMd(
-                      Localizations.localeOf(context).toString(),
-                    ).format(salary.effectiveDate!),
+                    AppDates.of(context, ref).date(salary.effectiveDate!),
                   ),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
@@ -143,23 +154,21 @@ class _PayslipCard extends StatelessWidget {
     final month = payslip.salaryMonth == null
         ? ''
         : DateFormat.yMMMM(locale).format(payslip.salaryMonth!);
-    final scheme = Theme.of(context).colorScheme;
 
     return Card(
       child: ListTile(
+        onTap: () => context.push(Routes.payslipDetails(payslip.id)),
         title: Text(month),
         subtitle: Text(
           '${l.grossSalary} ${money.format(payslip.grossSalary)} · '
           '${l.netSalary} ${money.format(payslip.netSalary)}',
         ),
-        trailing: Chip(
-          label: Text(
-            payslip.isPaid ? l.paid : l.unpaid,
-            style: const TextStyle(fontSize: 12),
-          ),
-          backgroundColor: (payslip.isPaid ? Colors.green : scheme.error)
-              .withValues(alpha: 0.15),
-          visualDensity: VisualDensity.compact,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PaidChip(isPaid: payslip.isPaid),
+            const Icon(Icons.chevron_right),
+          ],
         ),
       ),
     );

@@ -26,7 +26,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppL10n.of(context);
-    final claims = ref.watch(authControllerProvider).claims;
+    final claims = ref.watch(authClaimsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -41,6 +41,8 @@ class HomeScreen extends ConsumerWidget {
           PopupMenuButton<String>(
             onSelected: (value) {
               switch (value) {
+                case 'settings':
+                  context.push(Routes.settings);
                 case 'password':
                   context.push(Routes.changePassword);
                 case 'signout':
@@ -48,6 +50,7 @@ class HomeScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
+              PopupMenuItem(value: 'settings', child: Text(l.settingsTitle)),
               PopupMenuItem(
                 value: 'password',
                 child: Text(l.changePasswordTitle),
@@ -65,12 +68,6 @@ class HomeScreen extends ConsumerWidget {
               l.welcome(claims?.name ?? ''),
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 8),
-            if (claims != null) ...[
-              Text('EmployeeId: ${claims.employeeId ?? '-'}'),
-              Text('Manager: ${claims.isManager}'),
-              Text('Roles: ${claims.roles.join(', ')}'),
-            ],
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: () => context.push(Routes.leave),

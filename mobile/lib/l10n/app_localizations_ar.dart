@@ -246,7 +246,7 @@ class AppL10nAr extends AppL10n {
 
   @override
   String approveConfirm(String name, String type) {
-    return 'الموافقة على إجازة $type لـ $name؟';
+    return 'الموافقة على طلب $type لـ $name؟';
   }
 
   @override
@@ -301,4 +301,93 @@ class AppL10nAr extends AppL10n {
 
   @override
   String get noPayrolls => 'لا توجد لديك سجلات رواتب بعد.';
+
+  @override
+  String attachmentTooLarge(int mb) {
+    return 'حجم المرفق أكبر من $mb ميغابايت.';
+  }
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get languageLabel => 'اللغة';
+
+  @override
+  String get calendarLabel => 'التقويم';
+
+  @override
+  String get calendarGregorian => 'ميلادي';
+
+  @override
+  String get calendarHijri => 'هجري';
+
+  @override
+  String get preferencesSyncedHint =>
+      'تُحفظ في حسابك، لذا تنطبق أيضًا على لوحة التحكم على الويب وعلى أجهزتك الأخرى.';
+
+  @override
+  String preferencesSaveFailed(String message) {
+    return 'تعذّر حفظ تفضيلاتك: $message';
+  }
+
+  @override
+  String get leaveDetailsTitle => 'تفاصيل الإجازة';
+
+  @override
+  String get employeeLabel => 'الموظف';
+
+  @override
+  String get datesLabel => 'التواريخ';
+
+  @override
+  String get durationLabel => 'المدة';
+
+  @override
+  String get requestedOn => 'تاريخ الطلب';
+
+  @override
+  String get approverLabel => 'المعتمِد';
+
+  @override
+  String get decidedOn => 'تاريخ القرار';
+
+  @override
+  String get decisionNoteLabel => 'ملاحظة القرار';
+
+  @override
+  String get noAttachment => 'لا يوجد مرفق.';
+
+  @override
+  String get viewAttachment => 'عرض المرفق';
+
+  @override
+  String get attachmentForbidden => 'غير مسموح لك بفتح هذا المرفق.';
+
+  @override
+  String get attachmentMissing => 'تعذّر العثور على المرفق.';
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get payslipDetailsTitle => 'قسيمة الراتب';
+
+  @override
+  String get payslipNotFound => 'تعذّر العثور على قسيمة الراتب هذه.';
+
+  @override
+  String get generatedOn => 'تاريخ الإصدار';
 }
