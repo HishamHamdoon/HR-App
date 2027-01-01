@@ -296,6 +296,9 @@ namespace EMP.Web.Controllers
 
         [Authorize]
         [HttpGet]
+        ///
+        /// edit profile page for the authenticated user.
+        ///
         public async Task<IActionResult> EditProfile()
         {
             var vm = new EditProfileVM();
