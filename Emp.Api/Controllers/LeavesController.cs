@@ -102,7 +102,7 @@ namespace Emp.Api.Controllers
         public async Task<ResponseDto> Leaves(int id)
         {
             ResponseDto response = new ResponseDto();
-            var leave = await _dbContext.Leaves.AsNoTracking().Include(l => l.LeavesType).Include(e => e.Employee).FirstOrDefaultAsync(x => x.Id == id);
+            var leave = await _dbContext.Leaves.AsNoTracking().Include(l => l.LeavesType).Include(e => e.Employee).Include(l => l.Manager).FirstOrDefaultAsync(x => x.Id == id);
 
             if (leave == null)
             {
@@ -301,11 +301,23 @@ namespace Emp.Api.Controllers
                 ext = string.Concat(ext.Where(c => char.IsLetterOrDigit(c) || c == '.'));
                 var fileName = $"{leaveModel.Id}-{Guid.NewGuid():N}{ext}";
 
-                var directory = Path.Combine(_hostEnvironment.WebRootPath, "uploads", "leaves");
-                Directory.CreateDirectory(directory);
-                using (var fileStream = new FileStream(Path.Combine(directory, fileName), FileMode.Create))
+                var directory = Services.UploadPaths.LeaveAttachments(_hostEnvironment);
+                try
                 {
+                    Directory.CreateDirectory(directory);
+                    using var fileStream = new FileStream(Path.Combine(directory, fileName), FileMode.Create);
                     await createLeaveDto.Attachment.CopyToAsync(fileStream);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // The row is already saved (the file name needs its id). Don't leave behind a
+                    // request whose required attachment silently went missing.
+                    _dbContext.Leaves.Remove(leaveModel);
+                    await _dbContext.SaveChangesAsync();
+                    response.IsSuccess = false;
+                    response.Message = "The attachment could not be saved. Please try again.";
+                    response.Result = null;
+                    return response;
                 }
 
                 // Relative, not absolute: a URL built from the request host is wrong for every
@@ -542,6 +554,7 @@ namespace Emp.Api.Controllers
                     .Where(e => e.EmployeeId == employeeId)
                     .Include(e=>e.Employee)
                     .Include(e=>e.LeavesType)
+                    .Include(e=>e.Manager)
                     .ToListAsync();
 
                 if (leaves.Any())
@@ -826,7 +839,7 @@ namespace Emp.Api.Controllers
 
             // Resolve strictly inside the uploads root: FilePath is DB data, and a stored value like
             // "../../appsettings.json" must not escape.
-            var uploadsRoot = Path.GetFullPath(Path.Combine(_hostEnvironment.WebRootPath, "uploads", "leaves"))
+            var uploadsRoot = Path.GetFullPath(Services.UploadPaths.LeaveAttachments(_hostEnvironment))
                               + Path.DirectorySeparatorChar;
             var physicalPath = Path.GetFullPath(Path.Combine(uploadsRoot, Path.GetFileName(leave.FilePath)));
 
