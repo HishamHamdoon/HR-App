@@ -10,5 +10,8 @@
         /// Additive: existing clients (e.g. EMP.Web) simply ignore it.
         /// </summary>
         public string? RefreshToken { get; set; }
+
+        /// <summary>Why sign-in was refused when the reason may be shown (e.g. inactive account).</summary>
+        public string? ErrorMessage { get; set; }
     }
 }

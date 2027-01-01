@@ -81,7 +81,7 @@ namespace Emp.Api.Controllers
                 {
                     _response.Result = null;
                     _response.IsSuccess = false;
-                    _response.Message = "Username or password is incorrect";
+                    _response.Message = loginResponse?.ErrorMessage ?? "Username or password is incorrect";
                     return BadRequest(_response);
                     
                 }

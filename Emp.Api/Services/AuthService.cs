@@ -180,6 +180,14 @@ namespace Emp.Api.Services
             }
         }
 
+        public const string InactiveAccountMessage = "Your account is inactive. Please contact HR.";
+
+        /// <summary>
+        /// A login may be used only while its employee record is active. Accounts with no
+        /// employee record (none are created today) are not blocked by this rule.
+        /// </summary>
+        public static bool IsAccountActive(ApplicationUser user) => user.Employee is null || user.Employee.IsActive;
+
         public async Task<LoginResponseDto> Login(LoginRequestDto loginRequestDto)
         {
             var user = await _context.ApplicationUsers
@@ -204,6 +212,14 @@ namespace Emp.Api.Services
             }
 
             await _userManager.ResetAccessFailedCountAsync(user);
+
+            // Checked only after the password, so the account's status is never revealed to
+            // someone who doesn't know it. Deactivating an employee (the Activate/Deactivate
+            // switch) only clears IsActive; unlike termination it doesn't lock the login.
+            if (!IsAccountActive(user))
+            {
+                return new LoginResponseDto { Token = "", User = null, ErrorMessage = InactiveAccountMessage };
+            }
 
             var (token, refreshToken) = await IssueTokensAsync(user);
 
@@ -240,11 +256,12 @@ namespace Emp.Api.Services
             var user = await _context.ApplicationUsers
                 .Include(u => u.Employee)
                 .FirstOrDefaultAsync(u => u.Id == stored.UserId);
-            if (user is null)
+            if (user is null || !IsAccountActive(user))
             {
+                // A deactivated employee's existing sessions end at their next refresh.
                 stored.RevokedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
-                return new LoginResponseDto { Token = "", User = null };
+                return new LoginResponseDto { Token = "", User = null, ErrorMessage = user is null ? null : InactiveAccountMessage };
             }
 
             // Rotate: revoke the presented token, then issue a fresh pair.
