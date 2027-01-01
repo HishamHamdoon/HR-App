@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../auth/auth_controller.dart';
@@ -62,6 +64,37 @@ class ApiClient {
 
   Future<Object?> patch(String path, {Map<String, dynamic>? query}) =>
       _send(() => _dio.patch(path, queryParameters: query));
+
+  /// Fetches a raw file (not an envelope), e.g. a leave attachment. Refreshes and retries
+  /// once on a 401 like [get]. Throws [ApiException] carrying the HTTP status on failure,
+  /// so callers can tell 403 (not allowed) from 404 (no file).
+  Future<DownloadedFile> download(String path) async {
+    Future<Response<dynamic>> request() =>
+        _dio.get(path, options: Options(responseType: ResponseType.bytes));
+
+    var response = await _run(request);
+    if (response.statusCode == 401 && await _refresh()) {
+      response = await _run(request);
+    }
+
+    final status = response.statusCode ?? 0;
+    if (status < 200 || status >= 300) {
+      throw ApiException('Download failed ($status).', statusCode: status);
+    }
+    final data = response.data;
+    final bytes = data is Uint8List
+        ? data
+        : Uint8List.fromList(List<int>.from(data as List? ?? const []));
+    // Content-Type is CORS-safelisted, so it is readable on web too (Content-Disposition
+    // is not, which is why the file name comes from the caller).
+    final type = response.headers.value(Headers.contentTypeHeader);
+    return DownloadedFile(
+      bytes: bytes,
+      contentType: (type == null || type.isEmpty)
+          ? 'application/octet-stream'
+          : type.split(';').first.trim(),
+    );
+  }
 
   /// Attempts to exchange the stored refresh token for a new session. Used at startup to
   /// revive an expired access token. Returns true on success.

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/providers.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'features/settings/preferences_providers.dart';
 import 'l10n/app_localizations.dart';
 
 /// Root widget. Kicks off the token bootstrap once, then hands off to the router, which
@@ -39,11 +40,15 @@ class _HrAppState extends ConsumerState<HrApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    // The account's saved theme and language; device defaults while signed out.
+    final prefs = ref.watch(preferencesProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppL10n.of(context).appTitle,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: prefs?.themeMode ?? ThemeMode.system,
+      locale: prefs?.locale,
       routerConfig: router,
       localizationsDelegates: const [
         AppL10n.delegate,

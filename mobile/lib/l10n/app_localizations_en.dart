@@ -245,7 +245,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String approveConfirm(String name, String type) {
-    return 'Approve $name\'s $type leave?';
+    return 'Approve $type for $name?';
   }
 
   @override
@@ -301,4 +301,102 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get noPayrolls => 'You have no payroll records yet.';
+
+  @override
+  String attachmentTooLarge(int mb) {
+    return 'The attachment is larger than $mb MB.';
+  }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get calendarLabel => 'Calendar';
+
+  @override
+  String get calendarGregorian => 'Gregorian';
+
+  @override
+  String get calendarHijri => 'Hijri';
+
+  @override
+  String get preferencesSyncedHint =>
+      'Saved to your account, so they also apply on the web console and your other devices.';
+
+  @override
+  String preferencesSaveFailed(String message) {
+    return 'Could not save your preferences: $message';
+  }
+
+  @override
+  String get leaveDetailsTitle => 'Leave details';
+
+  @override
+  String get employeeLabel => 'Employee';
+
+  @override
+  String get datesLabel => 'Dates';
+
+  @override
+  String get durationLabel => 'Duration';
+
+  @override
+  String get requestedOn => 'Requested on';
+
+  @override
+  String get approverLabel => 'Approver';
+
+  @override
+  String get decidedOn => 'Decided on';
+
+  @override
+  String get decisionNoteLabel => 'Decision note';
+
+  @override
+  String get noAttachment => 'No attachment.';
+
+  @override
+  String get viewAttachment => 'View attachment';
+
+  @override
+  String get attachmentForbidden =>
+      'You are not allowed to open this attachment.';
+
+  @override
+  String get attachmentMissing => 'The attachment could not be found.';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get payslipDetailsTitle => 'Payslip';
+
+  @override
+  String get payslipNotFound => 'This payslip could not be found.';
+
+  @override
+  String get generatedOn => 'Generated on';
+
+  @override
+  String get payslipCopied =>
+      'Sharing isn\'t available here, so the payslip was copied to the clipboard.';
+
+  @override
+  String get shareFailed =>
+      'This file couldn\'t be shared or downloaded on this device.';
 }

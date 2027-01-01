@@ -18,6 +18,15 @@ class PayslipRepository {
     return SalaryInfo.fromJson(Map<String, dynamic>.from(result));
   }
 
+  /// Company name/logo/address for the payslip header (`GET /api/Settings`).
+  Future<CompanyInfo> getCompany() async {
+    final result = await _api.get('/api/Settings');
+    if (result is! Map) {
+      throw const ApiException('Unexpected settings response.');
+    }
+    return CompanyInfo.fromJson(Map<String, dynamic>.from(result));
+  }
+
   Future<List<Payslip>> getMyPayrolls() async {
     final result = await _api.get('/api/Payrolls/mine');
     if (result is! List) {

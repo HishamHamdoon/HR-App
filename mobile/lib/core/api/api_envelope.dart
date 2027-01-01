@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 /// The envelope almost every Emp.Api endpoint returns: `{ result, isSuccess, message }`.
 ///
@@ -10,6 +11,18 @@ class ApiEnvelope {
   final bool isSuccess;
   final Object? result;
   final String message;
+}
+
+/// A file body returned by an endpoint that streams a file rather than an envelope.
+class DownloadedFile {
+  const DownloadedFile({required this.bytes, required this.contentType});
+
+  final Uint8List bytes;
+
+  /// MIME type without parameters, e.g. `application/pdf`.
+  final String contentType;
+
+  bool get isImage => contentType.startsWith('image/');
 }
 
 /// Thrown for any call that did not come back as a successful envelope.

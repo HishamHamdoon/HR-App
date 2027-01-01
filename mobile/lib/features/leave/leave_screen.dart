@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/dates.dart';
+import '../../core/router.dart';
 import '../../l10n/app_localizations.dart';
 import 'leave_models.dart';
 import 'leave_providers.dart';
@@ -161,23 +163,22 @@ class _HistoryTab extends ConsumerWidget {
   }
 }
 
-class _LeaveCard extends StatelessWidget {
+class _LeaveCard extends ConsumerWidget {
   const _LeaveCard({required this.leave});
 
   final LeaveRequest leave;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppL10n.of(context);
-    final df = DateFormat.yMMMd(Localizations.localeOf(context).toString());
-    final range = leave.startDate == null
-        ? ''
-        : leave.endDate == null || leave.endDate == leave.startDate
-        ? df.format(leave.startDate!)
-        : '${df.format(leave.startDate!)} – ${df.format(leave.endDate!)}';
+    final range = AppDates.of(
+      context,
+      ref,
+    ).range(leave.startDate, leave.endDate);
 
     return Card(
       child: ListTile(
+        onTap: () => context.push(Routes.leaveDetails(leave.id)),
         title: Text(leave.leaveName),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +192,7 @@ class _LeaveCard extends StatelessWidget {
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _StatusChip(status: leave.status),
+            LeaveStatusChip(status: leave.status),
             if (leave.hasAttachment)
               const Padding(
                 padding: EdgeInsets.only(top: 4),
@@ -204,8 +205,8 @@ class _LeaveCard extends StatelessWidget {
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
+class LeaveStatusChip extends StatelessWidget {
+  const LeaveStatusChip({super.key, required this.status});
 
   final String status;
 

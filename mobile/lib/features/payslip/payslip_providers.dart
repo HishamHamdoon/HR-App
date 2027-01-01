@@ -11,11 +11,17 @@ final payslipRepositoryProvider = Provider<PayslipRepository>(
 /// The caller's current salary (null when none is configured). The endpoint scopes to the
 /// token, so this only depends on being logged in.
 final mySalaryProvider = FutureProvider<SalaryInfo?>((ref) async {
-  ref.watch(authControllerProvider);
+  ref.watch(sessionUserProvider);
   return ref.watch(payslipRepositoryProvider).getMySalary();
 });
 
 final myPayrollsProvider = FutureProvider<List<Payslip>>((ref) async {
-  ref.watch(authControllerProvider);
+  ref.watch(sessionUserProvider);
   return ref.watch(payslipRepositoryProvider).getMyPayrolls();
+});
+
+/// Company branding for the payslip header. Reset with the session like the rest.
+final companyInfoProvider = FutureProvider<CompanyInfo>((ref) async {
+  ref.watch(sessionUserProvider);
+  return ref.watch(payslipRepositoryProvider).getCompany();
 });

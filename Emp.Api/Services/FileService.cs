@@ -19,7 +19,7 @@ namespace Emp.Api.Services
                 return null;
 
             // Target directory: wwwroot/uploads/{folderName}
-            var uploadDir = Path.Combine(_env.WebRootPath, "uploads", folderName);
+            var uploadDir = Path.Combine(UploadPaths.WebRoot(_env), "uploads", folderName);
 
             if (!Directory.Exists(uploadDir))
                 Directory.CreateDirectory(uploadDir);
@@ -42,7 +42,7 @@ namespace Emp.Api.Services
             if (string.IsNullOrEmpty(relativePath))
                 return;
 
-            var fullPath = Path.Combine(_env.WebRootPath, relativePath);
+            var fullPath = Path.Combine(UploadPaths.WebRoot(_env), relativePath);
 
             if (File.Exists(fullPath))
             {

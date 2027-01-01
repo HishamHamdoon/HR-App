@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_envelope.dart';
+import '../../core/dates.dart';
+import '../../core/router.dart';
 import '../../l10n/app_localizations.dart';
 import 'manager_providers.dart';
 import 'team_leave.dart';
@@ -181,67 +183,70 @@ class _TeamLeaveCardState extends ConsumerState<_TeamLeaveCard> {
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     final leave = widget.leave;
-    final df = DateFormat.yMMMd(Localizations.localeOf(context).toString());
-    final range = leave.startDate == null
-        ? ''
-        : leave.endDate == null || leave.endDate == leave.startDate
-        ? df.format(leave.startDate!)
-        : '${df.format(leave.startDate!)} – ${df.format(leave.endDate!)}';
+    final range = AppDates.of(
+      context,
+      ref,
+    ).range(leave.startDate, leave.endDate);
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              leave.employeeName,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text('${leave.leaveType} · $range'),
-            if (leave.note.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(leave.note, style: Theme.of(context).textTheme.bodySmall),
-            ],
-            if (leave.isPending) ...[
-              const SizedBox(height: 12),
-              if (_busy)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(8),
-                    child: SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
-                )
-              else
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    OutlinedButton(onPressed: _reject, child: Text(l.reject)),
-                    const SizedBox(width: 8),
-                    FilledButton(onPressed: _approve, child: Text(l.approve)),
-                  ],
-                ),
-            ] else ...[
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Chip(
-                  label: Text(
-                    leave.status == 'APPROVED'
-                        ? l.statusApproved
-                        : l.statusRejected,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  visualDensity: VisualDensity.compact,
-                ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        // Details show the note, attachment and history — what an approver needs first.
+        onTap: () => context.push(Routes.leaveDetails(leave.id)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                leave.employeeName,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
+              const SizedBox(height: 4),
+              Text('${leave.leaveType} · $range'),
+              if (leave.note.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(leave.note, style: Theme.of(context).textTheme.bodySmall),
+              ],
+              if (leave.isPending) ...[
+                const SizedBox(height: 12),
+                if (_busy)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(8),
+                      child: SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  )
+                else
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      OutlinedButton(onPressed: _reject, child: Text(l.reject)),
+                      const SizedBox(width: 8),
+                      FilledButton(onPressed: _approve, child: Text(l.approve)),
+                    ],
+                  ),
+              ] else ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Chip(
+                    label: Text(
+                      leave.status == 'APPROVED'
+                          ? l.statusApproved
+                          : l.statusRejected,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

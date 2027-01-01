@@ -1,5 +1,18 @@
 // Leave domain models, decoded from Emp.Api.
 
+/// Largest attachment the API accepts (`AttachmentRules.MaxBytes`, 5 MB).
+const int maxAttachmentBytes = 5 * 1024 * 1024;
+
+/// Attachment types the API accepts (`AttachmentRules.AllowedExtensions`).
+const List<String> allowedAttachmentExtensions = [
+  'pdf',
+  'jpg',
+  'jpeg',
+  'png',
+  'doc',
+  'docx',
+];
+
 /// A leave type (`LeaveTypesViewDto`). `GET /api/LeaveTypes` returns them all —
 /// filter on [isActive] before offering them for a new request.
 class LeaveType {
@@ -71,6 +84,9 @@ class LeaveRequest {
     required this.isHalfDay,
     required this.decisionNote,
     required this.filePath,
+    this.employeeName = '',
+    this.createdAt,
+    this.decidedAt,
   });
 
   final int id;
@@ -91,6 +107,18 @@ class LeaveRequest {
 
   bool get hasAttachment => filePath.isNotEmpty;
 
+  /// The stored file's name (`7-abc.pdf`), used to name the download: the response's
+  /// Content-Disposition header is not readable from a browser (not CORS-exposed).
+  String get attachmentFileName {
+    final slash = filePath.lastIndexOf(RegExp(r'[/\\]'));
+    final name = slash < 0 ? filePath : filePath.substring(slash + 1);
+    return name.isEmpty ? 'attachment-$id' : name;
+  }
+
+  final String employeeName;
+  final DateTime? createdAt;
+  final DateTime? decidedAt;
+
   factory LeaveRequest.fromJson(Map<String, dynamic> j) => LeaveRequest(
     id: (j['id'] as num?)?.toInt() ?? 0,
     startDate: _date(j['startDate']),
@@ -102,6 +130,9 @@ class LeaveRequest {
     isHalfDay: j['isHalfDay'] == true,
     decisionNote: '${j['decisionNote'] ?? ''}',
     filePath: '${j['filePath'] ?? ''}',
+    employeeName: '${j['employeeName'] ?? ''}',
+    createdAt: _date(j['createdAt']),
+    decidedAt: _date(j['decidedAt']),
   );
 
   static DateTime? _date(Object? v) =>

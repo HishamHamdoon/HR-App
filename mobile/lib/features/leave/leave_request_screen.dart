@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -60,11 +61,17 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
     // Match the API's accepted types (AttachmentRules) so users can't pick a file it rejects.
     final result = await FilePicker.platform.pickFiles(
       withReadStream: false,
+      // Web has no file paths: the picked bytes are the only way to upload the file.
+      withData: kIsWeb,
       type: FileType.custom,
-      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+      allowedExtensions: allowedAttachmentExtensions,
     );
     if (result != null && result.files.isNotEmpty) {
-      setState(() => _attachment = result.files.first);
+      setState(() {
+        _attachment = result.files.first;
+        // A new file may resolve the previous error (missing or too large).
+        _error = null;
+      });
     }
   }
 
@@ -87,6 +94,9 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
     }
     if (type.isAttachmentRequired && _attachment == null) {
       return l.attachmentRequired;
+    }
+    if ((_attachment?.size ?? 0) > maxAttachmentBytes) {
+      return l.attachmentTooLarge(maxAttachmentBytes ~/ (1024 * 1024));
     }
     return null;
   }
@@ -120,7 +130,9 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
             endDate: _end!,
             isHalfDay: _halfDay,
             note: _note.text.trim(),
-            attachmentPath: _attachment?.path,
+            // PlatformFile.path throws on web, so only read it elsewhere.
+            attachmentPath: kIsWeb ? null : _attachment?.path,
+            attachmentBytes: kIsWeb ? _attachment?.bytes : null,
             attachmentName: _attachment?.name,
           );
       messenger.showSnackBar(SnackBar(content: Text(l.leaveSubmitted)));

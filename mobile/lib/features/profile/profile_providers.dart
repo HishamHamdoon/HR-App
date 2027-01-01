@@ -12,7 +12,7 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
 /// The signed-in employee's own profile, keyed off the `EmployeeId` claim. `invalidate`
 /// it after an edit to refetch.
 final myProfileProvider = FutureProvider<EmployeeProfile>((ref) async {
-  final id = ref.watch(authControllerProvider).claims?.employeeId;
+  final id = ref.watch(sessionUserProvider)?.employeeId;
   if (id == null) {
     throw const ApiException('No employee id in the current session.');
   }

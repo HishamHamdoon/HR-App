@@ -11,7 +11,7 @@ final managerRepositoryProvider = Provider<ManagerRepository>(
 );
 
 int _managerId(Ref ref) {
-  final id = ref.watch(authControllerProvider).claims?.employeeId;
+  final id = ref.watch(sessionUserProvider)?.employeeId;
   if (id == null) {
     throw const ApiException('No employee id in the current session.');
   }
