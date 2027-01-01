@@ -1,0 +1,1143 @@
+<title>HR-App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+<style>
+/* ============================================================
+   Tokens - page chrome (theme-aware)
+   ============================================================ */
+:root {
+  --ground:      #F2F5FA;
+  --ground-deep: #E7ECF5;
+  --surface:     #FFFFFF;
+  --ink:         #0B1220;
+  --ink-soft:    #33405A;
+  --muted:       #5F6C82;
+  --hairline:    #D8E0EC;
+  --accent:      #0D6EFD;
+  --accent-ink:  #0A4FBC;
+  --accent-wash: #E7F0FF;
+  --spine:       #071A3D;
+  --spine-2:     #0B2A63;
+  --spine-ink:   #E9F0FC;
+  --spine-muted: #93AACE;
+  --spine-line:  rgba(160,195,255,.16);
+  --good:        #0E7C58;
+  --warn:        #A66200;
+  --bad:         #B3332F;
+  --shadow:      0 1px 2px rgba(11,18,32,.06), 0 12px 32px -12px rgba(11,18,32,.22);
+  --shadow-lift: 0 2px 6px rgba(11,18,32,.10), 0 40px 80px -32px rgba(7,26,61,.55);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:      #080D16;
+    --ground-deep: #0C1220;
+    --surface:     #101827;
+    --ink:         #EEF3FA;
+    --ink-soft:    #C3CFE0;
+    --muted:       #93A2B8;
+    --hairline:    #1F2B3E;
+    --accent:      #4D94FF;
+    --accent-ink:  #8FBBFF;
+    --accent-wash: #10233F;
+    --spine:       #060E1E;
+    --spine-2:     #0A1D3D;
+    --spine-ink:   #E9F0FC;
+    --spine-muted: #8CA3C6;
+    --spine-line:  rgba(140,180,255,.14);
+    --good:        #35C08C;
+    --warn:        #E0A33A;
+    --bad:         #F06D68;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+    --shadow-lift: 0 2px 6px rgba(0,0,0,.5), 0 40px 80px -32px rgba(0,0,0,.85);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground:      #080D16;
+  --ground-deep: #0C1220;
+  --surface:     #101827;
+  --ink:         #EEF3FA;
+  --ink-soft:    #C3CFE0;
+  --muted:       #93A2B8;
+  --hairline:    #1F2B3E;
+  --accent:      #4D94FF;
+  --accent-ink:  #8FBBFF;
+  --accent-wash: #10233F;
+  --spine:       #060E1E;
+  --spine-2:     #0A1D3D;
+  --spine-ink:   #E9F0FC;
+  --spine-muted: #8CA3C6;
+  --spine-line:  rgba(140,180,255,.14);
+  --good:        #35C08C;
+  --warn:        #E0A33A;
+  --bad:         #F06D68;
+  --shadow:      0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+  --shadow-lift: 0 2px 6px rgba(0,0,0,.5), 0 40px 80px -32px rgba(0,0,0,.85);
+  color-scheme: dark;
+}
+
+/* ============================================================
+   Tokens - the product screens.
+   Deliberately NOT theme-aware: a screen is a screen. The app
+   ships a light UI, so the previews stay light on both grounds.
+   ============================================================ */
+.screen, .phone {
+  --s-bg:      #F5F6FA;
+  --s-card:    #FFFFFF;
+  --s-side:    #FFFFFF;
+  --s-ink:     #2F3349;
+  --s-ink-2:   #6E6B7B;
+  --s-line:    #E4E6ED;
+  --s-blue:    #0D6EFD;
+  --s-blue-bg: #E8F0FE;
+  --s-good:    #0E9A6E;
+  --s-good-bg: #E3F7EF;
+  --s-warn:    #C77700;
+  --s-warn-bg: #FDF3E2;
+  --s-bad:     #D33B3B;
+  --s-bad-bg:  #FDECEC;
+  /* chart series - validated: lightness band, chroma floor, CVD dE 13.7, contrast: all pass */
+  --c1: #2563EB;
+  --c2: #0E9A8A;
+  --c3: #C2410C;
+  --c4: #7C3AED;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 {
+  font-family: Archivo, "IBM Plex Sans", ui-sans-serif, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.1;
+}
+p { margin: 0; }
+code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .92em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+.wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
+.eyebrow {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .70rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.lede { color: var(--muted); font-size: 1.06rem; max-width: 62ch; }
+
+section { padding-block: clamp(3.5rem, 7vw, 6.5rem); }
+.sec-head { display: flex; flex-direction: column; gap: .7rem; margin-bottom: 2.75rem; }
+.sec-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); }
+
+/* ============================================================
+   Masthead / spine
+   ============================================================ */
+.spine {
+  background:
+    radial-gradient(120% 90% at 78% -10%, var(--spine-2) 0%, transparent 62%),
+    linear-gradient(180deg, var(--spine) 0%, var(--spine) 72%, var(--spine-2) 130%);
+  color: var(--spine-ink);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--spine-line);
+}
+.spine::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--spine-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--spine-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 10%, transparent 78%);
+  pointer-events: none;
+}
+.spine > * { position: relative; }
+
+.brandbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding-block: 1.4rem;
+  border-bottom: 1px solid var(--spine-line);
+}
+.mark { display: flex; align-items: center; gap: .6rem; }
+.mark-glyph {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(150deg, #4D94FF, #0D6EFD 55%, #0A4FBC);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 14px rgba(13,110,253,.45);
+}
+.mark-name {
+  font-family: Archivo, sans-serif; font-weight: 700;
+  letter-spacing: -.02em; font-size: 1.05rem;
+}
+.brandbar .meta {
+  font-family: "IBM Plex Mono", monospace; font-size: .72rem;
+  letter-spacing: .05em; color: var(--spine-muted);
+}
+
+.hero { padding-block: clamp(3rem, 6vw, 4.75rem) 0; }
+.hero-grid { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; }
+.hero h1 {
+  font-size: clamp(2.3rem, 5.4vw, 4rem);
+  font-weight: 800; letter-spacing: -.035em;
+  margin-block: 1rem .9rem;
+}
+.hero h1 em { font-style: normal; color: #7FB2FF; }
+.hero .eyebrow { color: #7FB2FF; }
+.hero p { color: var(--spine-muted); max-width: 54ch; font-size: 1.06rem; }
+.spec-strip { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
+.chip {
+  font-family: "IBM Plex Mono", monospace; font-size: .74rem;
+  padding: .3rem .6rem; border-radius: 999px;
+  border: 1px solid var(--spine-line); color: var(--spine-ink);
+  background: rgba(125,170,255,.08);
+}
+.hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem 1.5rem; }
+.hstat { border-top: 2px solid rgba(127,178,255,.35); padding-top: .7rem; }
+.hstat b {
+  display: block; font-family: Archivo, sans-serif; font-weight: 700;
+  font-size: 1.55rem; letter-spacing: -.02em; color: #FFF;
+}
+.hstat span { font-size: .84rem; color: var(--spine-muted); }
+
+.hero-shot { padding-block: 2.75rem 0; margin-bottom: -5.5rem; }
+.hero-shot .screen { box-shadow: var(--shadow-lift); }
+
+/* ============================================================
+   Screen chrome
+   ============================================================ */
+.screen {
+  background: var(--s-bg);
+  border: 1px solid rgba(11,18,32,.14);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  color: var(--s-ink);
+  font-size: 13px; line-height: 1.45;
+}
+.chrome {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .55rem .8rem;
+  background: #EDEFF5; border-bottom: 1px solid var(--s-line);
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #CBD0DC; }
+.urlbar {
+  flex: 1; margin-left: .4rem; background: #FFF; border: 1px solid var(--s-line);
+  border-radius: 6px; padding: .18rem .55rem;
+  font-family: "IBM Plex Mono", monospace; font-size: 10.5px; color: #8A8FA0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.app { display: grid; grid-template-columns: 176px minmax(0, 1fr); min-height: 380px; }
+.side { background: var(--s-side); border-right: 1px solid var(--s-line); padding: .85rem .6rem; }
+.side-brand {
+  display: flex; align-items: center; gap: .45rem; padding: .1rem .35rem .8rem;
+  font-weight: 700; font-size: 13px; letter-spacing: -.01em;
+}
+.side-brand .sq { width: 18px; height: 18px; border-radius: 5px; background: var(--s-blue); flex: none; }
+.side-cap {
+  font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: #A5A8B6; padding: .7rem .35rem .25rem; font-family: "IBM Plex Mono", monospace;
+}
+.nav-i {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .34rem .45rem; border-radius: 7px; color: var(--s-ink-2); font-size: 12px;
+}
+.nav-i .ic { width: 13px; height: 13px; flex: none; opacity: .75; }
+.nav-i.on { background: var(--s-blue); color: #FFF; box-shadow: 0 3px 10px rgba(13,110,253,.35); }
+.nav-i.on .ic { opacity: 1; }
+.nav-i .badge {
+  margin-left: auto; background: var(--s-bad); color: #FFF; border-radius: 999px;
+  font-size: 9px; padding: 0 .35rem; font-weight: 600;
+}
+.main { padding: .9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.topbar {
+  display: flex; align-items: center; gap: .6rem;
+  padding-bottom: .7rem; border-bottom: 1px solid var(--s-line);
+}
+.search {
+  flex: 1; background: #FFF; border: 1px solid var(--s-line); border-radius: 7px;
+  padding: .26rem .6rem; color: #A5A8B6; font-size: 11.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tb-ic { position: relative; width: 22px; height: 22px; display: grid; place-items: center; color: var(--s-ink-2); flex: none; }
+.tb-ic .n {
+  position: absolute; top: -2px; right: -3px; background: var(--s-bad); color: #FFF;
+  font-size: 8.5px; line-height: 1; padding: .15rem .22rem; border-radius: 999px; font-weight: 700;
+  border: 1.5px solid #FFF;
+}
+.lang {
+  font-family: "IBM Plex Mono", monospace; font-size: 10px; border: 1px solid var(--s-line);
+  border-radius: 6px; padding: .15rem .35rem; color: var(--s-ink-2); background: #FFF; flex: none;
+}
+.av { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(140deg,#4D94FF,#0A4FBC); flex: none; }
+
+.card {
+  background: var(--s-card); border: 1px solid var(--s-line);
+  border-radius: 9px; padding: .7rem .8rem;
+}
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.kpi-l { font-size: 10.5px; color: var(--s-ink-2); display: block; }
+.kpi-v {
+  font-family: Archivo, sans-serif; font-weight: 700; font-size: 1.35rem;
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: block; margin-top: .1rem;
+  line-height: 1.15;
+}
+.kpi-d { font-size: 10px; color: var(--s-ink-2); }
+.kpi-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.kpi-ic {
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--s-blue-bg); color: var(--s-blue); flex: none;
+}
+.kpi-ic.g { background: var(--s-good-bg); color: var(--s-good); }
+.kpi-ic.w { background: var(--s-warn-bg); color: var(--s-warn); }
+.kpi-ic.p { background: #F1EBFD; color: #6D28D9; }
+
+.charts { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: .6rem; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .55rem; }
+.card-t { font-weight: 600; font-size: 12px; }
+.card-s { font-size: 10px; color: var(--s-ink-2); font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
+
+/* bar chart */
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 92px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+.bar {
+  width: 100%; border-radius: 3px 3px 0 0;
+  background: var(--s-blue); opacity: .82; transition: opacity .15s ease;
+}
+.bar-col:hover .bar, .bar-col:focus-visible .bar { opacity: 1; }
+.bar-x { font-size: 9px; color: var(--s-ink-2); font-family: "IBM Plex Mono", monospace; }
+.tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: #2F3349; color: #FFF; font-size: 9.5px; white-space: nowrap;
+  padding: .16rem .4rem; border-radius: 4px; opacity: 0; pointer-events: none;
+  transition: opacity .12s ease; font-family: "IBM Plex Mono", monospace; z-index: 2;
+}
+.bar-col:hover .tip, .bar-col:focus-visible .tip { opacity: 1; }
+.axis { height: 1px; background: var(--s-line); margin-top: -13px; }
+
+/* donut + legend */
+.donut-wrap { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.legend { display: flex; flex-direction: column; gap: .28rem; font-size: 10px; min-width: 120px; }
+.lg { display: flex; align-items: center; gap: .35rem; color: var(--s-ink-2); }
+.sw { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.lg b { color: var(--s-ink); font-variant-numeric: tabular-nums; margin-left: auto; padding-left: .5rem; }
+
+/* tables */
+table.t { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+table.t th {
+  text-align: left; font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase;
+  color: #A5A8B6; font-weight: 600; padding: .3rem .4rem; border-bottom: 1px solid var(--s-line);
+  font-family: "IBM Plex Mono", monospace; white-space: nowrap;
+}
+table.t td { padding: .42rem .4rem; border-bottom: 1px solid #F0F1F5; vertical-align: middle; }
+table.t tr:last-child td { border-bottom: 0; }
+.who { display: flex; align-items: center; gap: .45rem; }
+.who .av { width: 20px; height: 20px; }
+.who .av.b { background: linear-gradient(140deg,#7C3AED,#4C1D95); }
+.who .av.c { background: linear-gradient(140deg,#0E9A8A,#065F55); }
+.who .av.d { background: linear-gradient(140deg,#C2410C,#7C2D12); }
+.who b { font-weight: 600; }
+.who span span { display: block; font-size: 9.5px; color: var(--s-ink-2); font-weight: 400; }
+.num { font-variant-numeric: tabular-nums; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap;
+  font-size: 9.5px; font-weight: 600; padding: .12rem .42rem; border-radius: 999px;
+}
+.pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--s-good-bg); color: var(--s-good); }
+.pill.pend { background: var(--s-warn-bg); color: var(--s-warn); }
+.pill.no { background: var(--s-bad-bg); color: var(--s-bad); }
+.btn-s {
+  font-size: 10px; font-weight: 600; padding: .18rem .45rem; border-radius: 5px;
+  border: 1px solid currentColor; display: inline-block; white-space: nowrap;
+}
+.btn-s.a { color: var(--s-good); }
+.btn-s.r { color: var(--s-bad); }
+.btn-f { background: var(--s-blue); color: #FFF; border-color: var(--s-blue); }
+
+/* balance meters */
+.meter-row { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; }
+.meter-lab { width: 88px; font-size: 11px; flex: none; }
+.meter { flex: 1; height: 7px; border-radius: 999px; background: #ECEEF4; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: var(--s-blue); }
+.meter i.g { background: var(--s-good); }
+.meter i.w { background: var(--s-warn); }
+.meter-n { font-size: 10.5px; color: var(--s-ink-2); width: 78px; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+
+/* ============================================================
+   Page content blocks
+   ============================================================ */
+.band { background: var(--ground-deep); border-block: 1px solid var(--hairline); }
+
+.modules {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+  gap: 1px; background: var(--hairline);
+  border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden;
+}
+.mod { background: var(--surface); padding: 1.3rem 1.25rem; display: flex; flex-direction: column; gap: .45rem; }
+.mod-ic {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--accent-wash);
+  color: var(--accent); display: grid; place-items: center; margin-bottom: .3rem;
+}
+.mod h3 { font-size: 1rem; letter-spacing: -.01em; }
+.mod p { font-size: .875rem; color: var(--muted); }
+.mod .fields {
+  font-family: "IBM Plex Mono", monospace; font-size: .7rem;
+  color: var(--accent-ink); margin-top: .2rem;
+}
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(1.75rem, 4vw, 3.25rem); align-items: center; }
+.col-text { display: flex; flex-direction: column; gap: 1rem; }
+.col-text h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); }
+.col-text > p { color: var(--muted); }
+
+.steps { list-style: none; margin: .4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .95rem; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 26px 1fr; gap: .8rem; align-items: start; counter-increment: s; }
+.steps li::before {
+  content: counter(s, decimal-leading-zero);
+  font-family: "IBM Plex Mono", monospace; font-size: .72rem; font-weight: 600;
+  color: var(--accent); border: 1px solid var(--hairline); border-radius: 7px;
+  height: 26px; display: grid; place-items: center; background: var(--surface);
+}
+.steps b, .steps span { grid-column: 2; }
+.steps b { font-weight: 600; display: block; font-size: .95rem; }
+.steps span { color: var(--muted); font-size: .875rem; }
+
+.facts { display: flex; flex-wrap: wrap; gap: .4rem; }
+.fact {
+  font-family: "IBM Plex Mono", monospace; font-size: .72rem;
+  border: 1px solid var(--hairline); background: var(--surface);
+  padding: .28rem .55rem; border-radius: 6px; color: var(--ink-soft);
+}
+
+/* phones */
+.phones { display: flex; gap: clamp(.75rem, 2.5vw, 1.75rem); justify-content: center; flex-wrap: wrap; }
+.phone {
+  width: 216px; flex: none; background: var(--s-bg);
+  border: 8px solid #141A26; border-radius: 30px; overflow: hidden;
+  box-shadow: var(--shadow-lift); color: var(--s-ink); font-size: 12px;
+}
+.ph-status {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #FFF; padding: .35rem .75rem .1rem;
+  font-family: "IBM Plex Mono", monospace; font-size: 9px; color: var(--s-ink);
+}
+.ph-status .sig { display: flex; gap: 2px; align-items: flex-end; }
+.ph-status .sig i { width: 3px; background: var(--s-ink); border-radius: 1px; display: block; }
+.ph-bar {
+  background: #FFF; padding: .5rem .75rem .6rem; border-bottom: 1px solid var(--s-line);
+  display: flex; align-items: center; gap: .5rem;
+}
+.ph-bar b { font-size: 13px; font-weight: 600; }
+.ph-body { padding: .7rem .7rem 1rem; display: flex; flex-direction: column; gap: .55rem; min-height: 296px; }
+.ph-cap { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: #A5A8B6; font-family: "IBM Plex Mono", monospace; }
+.tile { background: #FFF; border: 1px solid var(--s-line); border-radius: 10px; padding: .55rem .65rem; }
+.tile-big { font-family: Archivo, sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ph-nav {
+  display: flex; justify-content: space-around; background: #FFF;
+  border-top: 1px solid var(--s-line); padding: .4rem 0 .5rem;
+  font-size: 8.5px; color: var(--s-ink-2); text-align: center;
+}
+.ph-nav div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ph-nav .on { color: var(--s-blue); font-weight: 600; }
+.ph-caption { text-align: center; font-size: .78rem; color: var(--muted); margin-top: .7rem; font-family: "IBM Plex Mono", monospace; }
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .35rem 0; border-bottom: 1px solid #F0F1F5; font-size: 11px; }
+.list-row:last-child { border-bottom: 0; }
+
+/* rtl panel */
+.rtl { direction: rtl; font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif; }
+.rtl .side { border-right: 0; border-left: 1px solid var(--s-line); }
+.rtl .nav-i .badge { margin-left: 0; margin-right: auto; }
+.rtl table.t th { text-align: right; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+.pair-cap { font-family: "IBM Plex Mono", monospace; font-size: .74rem; color: var(--muted); margin-bottom: .6rem; letter-spacing: .04em; }
+
+/* reports */
+.reports { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .9rem; }
+.rep {
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 11px;
+  padding: 1.05rem 1.1rem; display: flex; flex-direction: column; gap: .35rem;
+}
+.rep h4 { font-size: .95rem; }
+.rep p { font-size: .84rem; color: var(--muted); flex: 1; }
+.rep .out { display: flex; gap: .35rem; margin-top: .5rem; flex-wrap: wrap; }
+.tag {
+  font-family: "IBM Plex Mono", monospace; font-size: .68rem; font-weight: 500;
+  padding: .16rem .45rem; border-radius: 5px; border: 1px solid var(--hairline); color: var(--ink-soft);
+}
+.tag.pdf { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+.tag.xls { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
+.screen .tag { border-color: var(--s-line); color: var(--s-ink-2); }
+
+/* architecture */
+.arch { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; padding: clamp(1rem, 2.5vw, 1.75rem); overflow-x: auto; }
+.arch svg { display: block; min-width: 660px; width: 100%; height: auto; }
+
+/* specs */
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; }
+.spec { background: var(--surface); padding: 1.15rem 1.2rem; }
+.spec h4 { font-size: .92rem; margin-bottom: .5rem; }
+.spec ul { margin: 0; padding-left: 1.05rem; color: var(--muted); font-size: .86rem; display: flex; flex-direction: column; gap: .3rem; }
+.rtl-note { direction: rtl; unicode-bidi: isolate; }
+
+footer {
+  background: var(--spine); color: var(--spine-muted);
+  padding-block: 3rem 3.5rem; border-top: 1px solid var(--spine-line);
+}
+footer h3 { color: var(--spine-ink); font-size: 1.25rem; margin-bottom: .6rem; }
+footer p { font-size: .86rem; max-width: 66ch; }
+.foot-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 2rem; align-items: start; }
+.foot-note {
+  font-size: .76rem; color: #6E86AE; border-top: 1px solid var(--spine-line);
+  margin-top: 2rem; padding-top: 1rem; font-family: "IBM Plex Mono", monospace; line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .hero-grid, .split, .foot-grid { grid-template-columns: 1fr; }
+  .hero-stats { grid-template-columns: repeat(4, 1fr); }
+  .hero-shot { margin-bottom: -3rem; }
+  .app { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .wrap { width: min(1180px, 100% - 1.75rem); }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<!-- ============================ MASTHEAD ============================ -->
+<div class="spine">
+  <div class="wrap brandbar">
+    <div class="mark">
+      <span class="mark-glyph" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      </span>
+      <span class="mark-name">HR-App</span>
+    </div>
+    <span class="meta">ASP.NET Core 8 &middot; SQL Server &middot; Flutter</span>
+  </div>
+
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Human resources platform</span>
+        <h1>The whole employee record, <em>from hire date to payslip.</em></h1>
+        <p>One system for people data, leave approvals and payroll &mdash; an admin console for HR, a mobile app for everyone else, and a REST API underneath both. English and Arabic, running on your own servers.</p>
+        <div class="spec-strip">
+          <span class="chip">Web admin console</span>
+          <span class="chip">iOS + Android app</span>
+          <span class="chip">English / العربية</span>
+          <span class="chip">Gregorian + Hijri</span>
+          <span class="chip">On-prem or Docker</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b>15</b><span>API modules, role-guarded</span></div>
+        <div class="hstat"><b>2</b><span>front ends, one data source</span></div>
+        <div class="hstat"><b>5</b><span>report packs, PDF + Excel</span></div>
+        <div class="hstat"><b>2</b><span>languages, full RTL layout</span></div>
+      </div>
+    </div>
+
+    <!-- HERO SCREEN: admin dashboard -->
+    <div class="hero-shot">
+      <div class="screen">
+        <div class="chrome">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="urlbar">https://hr.yourcompany.com/dashboard</span>
+        </div>
+        <div class="app">
+          <aside class="side">
+            <div class="side-brand"><span class="sq"></span> Your Company Ltd</div>
+            <div class="side-cap">Overview</div>
+            <div class="nav-i on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg> Dashboard</div>
+            <div class="side-cap">Management</div>
+            <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Employees</div>
+            <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg> Departments</div>
+            <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Leaves <span class="badge">5</span></div>
+            <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg> Salaries</div>
+            <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg> Reports</div>
+            <div class="side-cap">System</div>
+            <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg> Settings</div>
+            <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> License</div>
+          </aside>
+
+          <div class="main">
+            <div class="topbar">
+              <span class="search">Search employees, departments&hellip;</span>
+              <span class="tb-ic" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                <span class="n">3</span>
+              </span>
+              <span class="lang">EN / ع</span>
+              <span class="av"></span>
+            </div>
+
+            <div class="kpis">
+              <div class="card"><div class="kpi-row"><div><span class="kpi-l">Total employees</span><span class="kpi-v">248</span><span class="kpi-d">231 active &middot; 17 on leave</span></div>
+                <span class="kpi-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div></div>
+              <div class="card"><div class="kpi-row"><div><span class="kpi-l">Active leaves</span><span class="kpi-v">12</span><span class="kpi-d">today, across 7 teams</span></div>
+                <span class="kpi-ic g"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div></div>
+              <div class="card"><div class="kpi-row"><div><span class="kpi-l">Departments</span><span class="kpi-v">9</span><span class="kpi-d">24 sections</span></div>
+                <span class="kpi-ic p"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></span></div></div>
+              <div class="card"><div class="kpi-row"><div><span class="kpi-l">Pending approvals</span><span class="kpi-v">5</span><span class="kpi-d">oldest waiting 2 days</span></div>
+                <span class="kpi-ic w"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div></div>
+            </div>
+
+            <div class="charts">
+              <div class="card">
+                <div class="card-h"><span class="card-t">Leave requests per month</span><span class="card-s">2026 &middot; all types</span></div>
+                <div class="bars">
+                  <div class="bar-col" tabindex="0"><span class="tip">Jan &middot; 18</span><div class="bar" style="height:41px"></div><span class="bar-x">Jan</span></div>
+                  <div class="bar-col" tabindex="0"><span class="tip">Feb &middot; 24</span><div class="bar" style="height:55px"></div><span class="bar-x">Feb</span></div>
+                  <div class="bar-col" tabindex="0"><span class="tip">Mar &middot; 21</span><div class="bar" style="height:48px"></div><span class="bar-x">Mar</span></div>
+                  <div class="bar-col" tabindex="0"><span class="tip">Apr &middot; 30</span><div class="bar" style="height:69px"></div><span class="bar-x">Apr</span></div>
+                  <div class="bar-col" tabindex="0"><span class="tip">May &middot; 27</span><div class="bar" style="height:62px"></div><span class="bar-x">May</span></div>
+                  <div class="bar-col" tabindex="0"><span class="tip">Jun &middot; 35</span><div class="bar" style="height:80px"></div><span class="bar-x">Jun</span></div>
+                  <div class="bar-col" tabindex="0"><span class="tip">Jul &middot; 29</span><div class="bar" style="height:66px"></div><span class="bar-x">Jul</span></div>
+                  <div class="bar-col" tabindex="0"><span class="tip">Aug &middot; 33</span><div class="bar" style="height:76px"></div><span class="bar-x">Aug</span></div>
+                </div>
+                <div class="axis"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-h"><span class="card-t">Headcount by department</span></div>
+                <div class="donut-wrap">
+                  <svg width="104" height="104" viewBox="0 0 120 120" role="img" aria-label="Headcount by department: Engineering 94, Operations 65, Sales 52, Admin 37 of 248 people.">
+                    <g transform="rotate(-90 60 60)" fill="none" stroke-width="16">
+                      <circle cx="60" cy="60" r="42" stroke="var(--c1)" stroke-dasharray="96.3 264" stroke-dashoffset="0"/>
+                      <circle cx="60" cy="60" r="42" stroke="var(--c2)" stroke-dasharray="64.6 264" stroke-dashoffset="-100.3"/>
+                      <circle cx="60" cy="60" r="42" stroke="var(--c3)" stroke-dasharray="51.4 264" stroke-dashoffset="-168.9"/>
+                      <circle cx="60" cy="60" r="42" stroke="var(--c4)" stroke-dasharray="35.6 264" stroke-dashoffset="-224.3"/>
+                    </g>
+                    <text x="60" y="57" text-anchor="middle" font-family="Archivo, sans-serif" font-size="21" font-weight="700" fill="#2F3349">248</text>
+                    <text x="60" y="71" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6E6B7B">people</text>
+                  </svg>
+                  <div class="legend">
+                    <span class="lg"><i class="sw" style="background:var(--c1)"></i> Engineering <b>94</b></span>
+                    <span class="lg"><i class="sw" style="background:var(--c2)"></i> Operations <b>65</b></span>
+                    <span class="lg"><i class="sw" style="background:var(--c3)"></i> Sales <b>52</b></span>
+                    <span class="lg"><i class="sw" style="background:var(--c4)"></i> Admin <b>37</b></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><span class="card-t">Leave requests awaiting a decision</span><span class="card-s">5 pending</span></div>
+              <table class="t">
+                <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th class="num">Days</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="who"><span class="av"></span><span><b>Layla Haddad</b><span>Engineering &middot; Backend</span></span></span></td>
+                    <td>Annual</td><td>12&ndash;16 Sep</td><td class="num">5</td>
+                    <td><span class="pill pend">Pending</span></td>
+                    <td><span class="btn-s a">Approve</span> <span class="btn-s r">Reject</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="who"><span class="av b"></span><span><b>Omar Farouk</b><span>Operations &middot; Logistics</span></span></span></td>
+                    <td>Sick <span class="tag" style="font-size:8px;padding:0 .25rem">file</span></td><td>02&ndash;03 Sep</td><td class="num">2</td>
+                    <td><span class="pill pend">Pending</span></td>
+                    <td><span class="btn-s a">Approve</span> <span class="btn-s r">Reject</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="who"><span class="av c"></span><span><b>Sara Mansour</b><span>Sales &middot; Enterprise</span></span></span></td>
+                    <td>Unpaid</td><td>21 Aug</td><td class="num">0.5</td>
+                    <td><span class="pill ok">Approved</span></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td><span class="who"><span class="av d"></span><span><b>Karim Nabil</b><span>Admin &middot; Finance</span></span></span></td>
+                    <td>Annual</td><td>28 Aug &ndash; 04 Sep</td><td class="num">6</td>
+                    <td><span class="pill no">Rejected</span></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODULES ============================ -->
+<section style="padding-top:clamp(6rem,10vw,8.5rem)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What it manages</span>
+      <h2>Nine modules, one employee record</h2>
+      <p class="lede">Every screen writes to the same database, so a promotion, a transfer or a termination lands everywhere at once &mdash; reporting line, leave balance, payroll and reports included.</p>
+    </div>
+
+    <div class="modules">
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></span>
+        <h3>Employees</h3>
+        <p>The full record: contact details, hire and birth dates, nationality, marital status and qualification &mdash; plus the manager link that builds the reporting line.</p>
+        <span class="fields">profile &middot; documents &middot; reporting line</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M10 21v-5h4v5"/></svg></span>
+        <h3>Org structure</h3>
+        <p>Departments, sections, job titles and countries as first-class records, so headcount reports and filters stay accurate as the company reorganises.</p>
+        <span class="fields">departments &middot; sections &middot; job titles</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
+        <h3>Leave</h3>
+        <p>Define leave types with minimum and maximum days and whether a document is required. Requests then validate against entitlement, overlap and balance before a manager sees them.</p>
+        <span class="fields">types &middot; requests &middot; approvals &middot; balances</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
+        <h3>Salaries &amp; payroll</h3>
+        <p>Basic pay, allowances and deductions per employee with an effective date. The monthly run turns them into gross, deductions, net and a paid flag.</p>
+        <span class="fields">salary history &middot; monthly run &middot; paid status</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg></span>
+        <h3>Reports</h3>
+        <p>Headcount, department distribution, leave history, pending requests and off-boarding &mdash; each a formatted PDF or a spreadsheet, carrying your company header.</p>
+        <span class="fields">PDF &middot; Excel &middot; date-ranged</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+        <h3>Notifications</h3>
+        <p>A request raised, approved or rejected notifies the people it concerns &mdash; in the web header and on the phone, with an unread badge and one tap to clear.</p>
+        <span class="fields">in-app &middot; unread badge &middot; deep links</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h3>Roles &amp; access</h3>
+        <p>Administrators, managers and employees see different systems. Managers only ever see their own team; employees only ever see themselves.</p>
+        <span class="fields">admin &middot; manager &middot; employee</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></span>
+        <h3>Company settings</h3>
+        <p>Company name, address, contact details and logo, applied to every report header. Set the default calendar and force a password change at first login.</p>
+        <span class="fields">branding &middot; calendar &middot; password policy</span>
+      </div>
+      <div class="mod">
+        <span class="mod-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <h3>Licensing</h3>
+        <p>A 30-day trial starts on first run; a signed yearly key activates the full term. Keys are cryptographically verified on your own machine, with no internet connection.</p>
+        <span class="fields">30-day trial &middot; yearly key &middot; offline check</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ LEAVE WORKFLOW ============================ -->
+<section class="band">
+  <div class="wrap split">
+    <div class="col-text">
+      <span class="eyebrow">Leave, end to end</span>
+      <h2>A request that checks itself before it reaches a manager</h2>
+      <p>Most leave systems collect a form and leave the arithmetic to HR. This one applies the rules at the point of request, so what a manager sees is already valid.</p>
+      <ol class="steps">
+        <li><b>The employee requests</b><span>Picks a type and dates, half-days included. Types that require a document will not submit without one attached.</span></li>
+        <li><b>The system validates</b><span>Checks the minimum and maximum days for the type, overlap with existing leave, and the remaining balance. Insufficient balance is refused with the exact number of days left.</span></li>
+        <li><b>The manager decides</b><span>Approve or reject with a note, from the web console or the phone. The decision, who made it and when are all recorded against the request.</span></li>
+        <li><b>Everyone is told</b><span>The employee is notified, the balance updates, and the request appears in the leave report for the period.</span></li>
+      </ol>
+      <div class="facts">
+        <span class="fact">half-day requests</span>
+        <span class="fact">attachment rules per type</span>
+        <span class="fact">overlap detection</span>
+        <span class="fact">decision notes</span>
+        <span class="fact">per-type balances</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="screen">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlbar">https://hr.yourcompany.com/leaves/team</span></div>
+        <div class="main" style="background:var(--s-bg);gap:.7rem">
+          <div class="card">
+            <div class="card-h"><span class="card-t">Leave balances &mdash; Layla Haddad, 2026</span><span class="card-s">Gregorian</span></div>
+            <div class="meter-row"><span class="meter-lab">Annual</span><span class="meter"><i style="width:62%"></i></span><span class="meter-n">13 of 21 left</span></div>
+            <div class="meter-row"><span class="meter-lab">Sick</span><span class="meter"><i class="g" style="width:80%"></i></span><span class="meter-n">8 of 10 left</span></div>
+            <div class="meter-row"><span class="meter-lab">Unpaid</span><span class="meter"><i class="w" style="width:25%"></i></span><span class="meter-n">3 of 12 left</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">Request #1042</span><span class="pill pend">Pending</span></div>
+            <table class="t">
+              <tbody>
+                <tr><td style="color:var(--s-ink-2);width:98px">Type</td><td>Annual leave</td></tr>
+                <tr><td style="color:var(--s-ink-2)">Dates</td><td>12 Sep 2026 &rarr; 16 Sep 2026 &middot; <span class="num">5 days</span></td></tr>
+                <tr><td style="color:var(--s-ink-2)">Balance after</td><td class="num">8 days remaining</td></tr>
+                <tr><td style="color:var(--s-ink-2)">Note</td><td>Family travel, cover arranged with Omar.</td></tr>
+                <tr><td style="color:var(--s-ink-2)">Attachment</td><td><span class="tag">none required</span></td></tr>
+              </tbody>
+            </table>
+            <div style="display:flex;gap:.4rem;margin-top:.7rem;align-items:center">
+              <span class="btn-s btn-f">Approve</span>
+              <span class="btn-s r">Reject</span>
+              <span style="font-size:10px;color:var(--s-ink-2);margin-left:auto">Decision note optional</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ MOBILE ============================ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">In the pocket</span>
+      <h2>Self-service that doesn&rsquo;t need a desk</h2>
+      <p class="lede">A native app for employees and their managers: check a balance, file a request with a photo of the certificate, approve a team member&rsquo;s leave between meetings, and pull up a payslip. Same login, same rules, same data.</p>
+    </div>
+
+    <div class="phones">
+      <!-- Phone 1: home -->
+      <div>
+        <div class="phone">
+          <div class="ph-status"><span>9:41</span><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span></div>
+          <div class="ph-bar"><b>Good morning, Layla</b>
+            <span class="tb-ic" style="margin-left:auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="n">3</span></span>
+          </div>
+          <div class="ph-body">
+            <div class="tile" style="background:linear-gradient(140deg,#0D6EFD,#0A4FBC);border:0;color:#fff">
+              <span style="font-size:10px;opacity:.85">Annual leave remaining</span>
+              <span class="tile-big" style="color:#fff;display:block">13 <span style="font-size:.8rem;font-weight:500;opacity:.8">days</span></span>
+              <span style="font-size:9.5px;opacity:.85">of 21 &middot; resets 1 Jan 2027</span>
+            </div>
+            <span class="ph-cap">Quick actions</span>
+            <div class="tile" style="display:flex;gap:.4rem;align-items:center"><span style="width:22px;height:22px;border-radius:6px;background:var(--s-blue-bg);color:var(--s-blue);display:grid;place-items:center;flex:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></span> Request leave</div>
+            <div class="tile" style="display:flex;gap:.4rem;align-items:center"><span style="width:22px;height:22px;border-radius:6px;background:var(--s-good-bg);color:var(--s-good);display:grid;place-items:center;flex:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span> My payslips</div>
+            <div class="tile" style="display:flex;gap:.4rem;align-items:center"><span style="width:22px;height:22px;border-radius:6px;background:var(--s-warn-bg);color:var(--s-warn);display:grid;place-items:center;flex:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span> Team requests <b style="margin-left:auto;color:var(--s-warn)">2</b></div>
+          </div>
+          <div class="ph-nav">
+            <div class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</div>
+            <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Leave</div>
+            <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Pay</div>
+            <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Me</div>
+          </div>
+        </div>
+        <p class="ph-caption">Home &mdash; balance &amp; actions</p>
+      </div>
+
+      <!-- Phone 2: request -->
+      <div>
+        <div class="phone">
+          <div class="ph-status"><span>9:41</span><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span></div>
+          <div class="ph-bar"><span style="color:var(--s-blue)">&lsaquo;</span><b>New request</b></div>
+          <div class="ph-body">
+            <span class="ph-cap">Leave type</span>
+            <div class="tile" style="display:flex;justify-content:space-between;align-items:center">Sick leave <span style="color:var(--s-ink-2)">&#9662;</span></div>
+            <div class="tile" style="background:var(--s-warn-bg);border-color:#F3DFB8;color:var(--s-warn);font-size:10.5px;display:flex;gap:.4rem;align-items:flex-start">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              A medical certificate is required for this type.
+            </div>
+            <span class="ph-cap">Dates</span>
+            <div class="tile" style="display:flex;justify-content:space-between">From <b>02 Sep</b></div>
+            <div class="tile" style="display:flex;justify-content:space-between">To <b>03 Sep</b></div>
+            <div class="tile" style="display:flex;justify-content:space-between;align-items:center;font-size:11px">Half day <span style="width:26px;height:15px;border-radius:999px;background:#DDE1EA;display:inline-block;position:relative"><i style="position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;display:block"></i></span></div>
+            <div class="tile" style="display:flex;gap:.4rem;align-items:center;border-style:dashed;color:var(--s-blue);font-size:11px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M21.4 11.05 12.25 20.2a5 5 0 0 1-7.07-7.07l9.19-9.19a3.5 3.5 0 1 1 4.95 4.95l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              certificate.jpg <span style="margin-left:auto;color:var(--s-good);font-weight:600">attached</span>
+            </div>
+            <div class="tile" style="background:var(--s-blue);border:0;color:#fff;text-align:center;font-weight:600;font-size:12px">Submit request</div>
+          </div>
+        </div>
+        <p class="ph-caption">Request &mdash; rules enforced up front</p>
+      </div>
+
+      <!-- Phone 3: payslip -->
+      <div>
+        <div class="phone">
+          <div class="ph-status"><span>9:41</span><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span></div>
+          <div class="ph-bar"><span style="color:var(--s-blue)">&lsaquo;</span><b>Payslips</b></div>
+          <div class="ph-body">
+            <div class="tile">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="ph-cap" style="letter-spacing:.08em">August 2026</span><span class="pill ok">Paid</span>
+              </div>
+              <span class="tile-big" style="display:block;margin:.15rem 0 .3rem">12,480<span style="font-size:.75rem;font-weight:500;color:var(--s-ink-2)"> net</span></span>
+              <div class="list-row">Basic <b class="num">11,000</b></div>
+              <div class="list-row">Allowances <b class="num">2,300</b></div>
+              <div class="list-row">Deductions <b class="num" style="color:var(--s-bad)">&minus;820</b></div>
+            </div>
+            <span class="ph-cap">Earlier</span>
+            <div class="tile" style="padding:.3rem .65rem">
+              <div class="list-row">July 2026 <b class="num">12,480</b></div>
+              <div class="list-row">June 2026 <b class="num">12,180</b></div>
+              <div class="list-row">May 2026 <b class="num">12,180</b></div>
+              <div class="list-row">April 2026 <b class="num">11,900</b></div>
+            </div>
+          </div>
+          <div class="ph-nav">
+            <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</div>
+            <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Leave</div>
+            <div class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Pay</div>
+            <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Me</div>
+          </div>
+        </div>
+        <p class="ph-caption">Payslips &mdash; current &amp; historical</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ BILINGUAL ============================ -->
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">English / العربية</span>
+      <h2>Arabic is a layout, not a translation file</h2>
+      <p class="lede">Switching language flips the whole interface: navigation, tables, forms and figures all mirror to right-to-left. Reports follow, and the organisation can set Hijri or Gregorian as its default calendar.</p>
+    </div>
+
+    <div class="pair">
+      <div>
+        <p class="pair-cap">EN &mdash; left to right</p>
+        <div class="screen">
+          <div class="app" style="min-height:250px">
+            <aside class="side" style="padding-top:.7rem">
+              <div class="side-brand"><span class="sq"></span> Your Company Ltd</div>
+              <div class="nav-i on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg> Dashboard</div>
+              <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Employees</div>
+              <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Leaves <span class="badge">5</span></div>
+              <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Reports</div>
+            </aside>
+            <div class="main">
+              <div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+                <div class="card"><span class="kpi-l">Total employees</span><span class="kpi-v">248</span></div>
+                <div class="card"><span class="kpi-l">Pending approvals</span><span class="kpi-v">5</span></div>
+              </div>
+              <div class="card">
+                <div class="card-h"><span class="card-t">Recent leaves</span></div>
+                <table class="t">
+                  <thead><tr><th>Employee</th><th>Type</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>Layla Haddad</td><td>Annual</td><td><span class="pill pend">Pending</span></td></tr>
+                    <tr><td>Omar Farouk</td><td>Sick</td><td><span class="pill ok">Approved</span></td></tr>
+                    <tr><td>Karim Nabil</td><td>Annual</td><td><span class="pill no">Rejected</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="pair-cap">AR &mdash; <span class="rtl-note">يمين إلى يسار</span></p>
+        <div class="screen rtl">
+          <div class="app" style="min-height:250px">
+            <aside class="side" style="padding-top:.7rem">
+              <div class="side-brand"><span class="sq"></span> شركتك المحدودة</div>
+              <div class="nav-i on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg> لوحة المعلومات</div>
+              <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> الموظفون</div>
+              <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> الإجازات <span class="badge">٥</span></div>
+              <div class="nav-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> التقارير</div>
+            </aside>
+            <div class="main">
+              <div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+                <div class="card"><span class="kpi-l">إجمالي الموظفين</span><span class="kpi-v">٢٤٨</span></div>
+                <div class="card"><span class="kpi-l">بانتظار الموافقة</span><span class="kpi-v">٥</span></div>
+              </div>
+              <div class="card">
+                <div class="card-h"><span class="card-t">أحدث الإجازات</span></div>
+                <table class="t">
+                  <thead><tr><th>الموظف</th><th>النوع</th><th>الحالة</th></tr></thead>
+                  <tbody>
+                    <tr><td>ليلى حداد</td><td>سنوية</td><td><span class="pill pend">قيد المراجعة</span></td></tr>
+                    <tr><td>عمر فاروق</td><td>مرضية</td><td><span class="pill ok">معتمدة</span></td></tr>
+                    <tr><td>كريم نبيل</td><td>سنوية</td><td><span class="pill no">مرفوضة</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ REPORTS ============================ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Paperwork</span>
+      <h2>The reports an audit asks for</h2>
+      <p class="lede">Each pack exports as a print-ready PDF carrying your company name, address and logo, or as a spreadsheet for whatever finance does with it next.</p>
+    </div>
+    <div class="reports">
+      <div class="rep"><h4>Employee register</h4><p>Every person on file with department, section, job title, hire date and status.</p><div class="out"><span class="tag pdf">PDF</span><span class="tag xls">Excel</span></div></div>
+      <div class="rep"><h4>Department breakdown</h4><p>Team sizes, managers, and how headcount is distributed across the organisation.</p><div class="out"><span class="tag pdf">PDF</span><span class="tag xls">Excel</span></div></div>
+      <div class="rep"><h4>Leave history</h4><p>All leave taken between two dates, by type, employee and decision.</p><div class="out"><span class="tag pdf">PDF</span><span class="tag xls">Excel</span><span class="tag">date range</span></div></div>
+      <div class="rep"><h4>Pending requests</h4><p>What is still waiting on a decision, and how long it has been waiting.</p><div class="out"><span class="tag pdf">PDF</span><span class="tag xls">Excel</span><span class="tag">date range</span></div></div>
+      <div class="rep"><h4>Off-boarding</h4><p>Terminated staff with termination type, reason and leaving date.</p><div class="out"><span class="tag pdf">PDF</span><span class="tag xls">Excel</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ARCHITECTURE ============================ -->
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How it&rsquo;s built</span>
+      <h2>Two front ends, one API, your database</h2>
+      <p class="lede">The web console and the mobile app are clients of the same REST API. Nothing reaches the database except the API, which means one set of rules and one place to secure. It runs on your servers, or in containers, with no external service in the path.</p>
+    </div>
+
+    <div class="arch">
+      <svg viewBox="0 0 900 400" role="img" aria-label="Architecture diagram: the Flutter mobile app and the ASP.NET MVC web console both call the REST API over HTTPS using JWT. The API holds Identity and JWT authentication, leave and balance rules, the payroll generator, and reports and notifications, and it reads and writes a single SQL Server database. Deployment is on-premises or Docker Compose; licence checks are HMAC-signed and offline.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 10 5 0 10z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g font-family="IBM Plex Sans, sans-serif">
+          <rect x="70" y="24" width="230" height="76" rx="10" fill="var(--surface)" stroke="var(--hairline)"/>
+          <text x="94" y="54" font-size="16" font-weight="600" fill="var(--ink)">Mobile app</text>
+          <text x="94" y="76" font-size="12.5" fill="var(--muted)">Flutter &middot; iOS + Android</text>
+
+          <rect x="600" y="24" width="230" height="76" rx="10" fill="var(--surface)" stroke="var(--hairline)"/>
+          <text x="624" y="54" font-size="16" font-weight="600" fill="var(--ink)">Web console</text>
+          <text x="624" y="76" font-size="12.5" fill="var(--muted)">ASP.NET MVC &middot; HR &amp; admins</text>
+
+          <g stroke="var(--accent)" stroke-width="1.6" fill="none" color="var(--accent)">
+            <path d="M185 100 V148" marker-end="url(#ar)"/>
+            <path d="M715 100 V148" marker-end="url(#ar)"/>
+          </g>
+          <text x="196" y="130" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="var(--accent-ink)">HTTPS &middot; JWT</text>
+          <text x="726" y="130" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="var(--accent-ink)">HTTPS &middot; JWT</text>
+
+          <rect x="70" y="152" width="760" height="120" rx="12" fill="var(--accent-wash)" stroke="var(--accent)" stroke-opacity=".4"/>
+          <text x="94" y="180" font-size="16" font-weight="600" fill="var(--ink)">REST API &mdash; ASP.NET Core 8</text>
+          <text x="94" y="200" font-size="11.5" font-family="IBM Plex Mono, monospace" fill="var(--accent-ink)">15 controllers &middot; role-guarded &middot; Swagger &middot; /health</text>
+          <g font-size="12" fill="var(--ink-soft)">
+            <rect x="94" y="214" width="160" height="40" rx="8" fill="var(--surface)" stroke="var(--hairline)"/>
+            <text x="110" y="239">Identity &amp; JWT auth</text>
+            <rect x="270" y="214" width="160" height="40" rx="8" fill="var(--surface)" stroke="var(--hairline)"/>
+            <text x="286" y="239">Leave &amp; balance rules</text>
+            <rect x="446" y="214" width="160" height="40" rx="8" fill="var(--surface)" stroke="var(--hairline)"/>
+            <text x="462" y="239">Payroll generator</text>
+            <rect x="622" y="214" width="184" height="40" rx="8" fill="var(--surface)" stroke="var(--hairline)"/>
+            <text x="638" y="239">Reports &amp; notifications</text>
+          </g>
+
+          <g stroke="var(--accent)" stroke-width="1.6" fill="none" color="var(--accent)">
+            <path d="M450 272 V312" marker-end="url(#ar)"/>
+          </g>
+          <rect x="290" y="316" width="320" height="66" rx="10" fill="var(--surface)" stroke="var(--hairline)"/>
+          <text x="316" y="345" font-size="15" font-weight="600" fill="var(--ink)">SQL Server</text>
+          <text x="316" y="366" font-size="12.5" fill="var(--muted)">EF Core migrations &middot; seeded on first run</text>
+
+          <g font-size="12" font-family="IBM Plex Mono, monospace" fill="var(--muted)">
+            <text x="70" y="345">On-premises</text>
+            <text x="70" y="364">or Docker Compose</text>
+            <text x="686" y="345">Licence check</text>
+            <text x="686" y="364">HMAC-signed, offline</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SPECS ============================ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">For the people who sign it off</span>
+      <h2>Security, deployment, ownership</h2>
+    </div>
+    <div class="specs">
+      <div class="spec">
+        <h4>Access control</h4>
+        <ul>
+          <li>ASP.NET Identity with a strong password policy and account lockout</li>
+          <li>JWT for the API, cookie session for the console</li>
+          <li>Every mutating endpoint requires the administrator role</li>
+          <li>Optional forced password change at first login</li>
+          <li>Cross-origin access restricted to the origins you list</li>
+        </ul>
+      </div>
+      <div class="spec">
+        <h4>Deployment</h4>
+        <ul>
+          <li>Windows or Linux, .NET 8 runtime</li>
+          <li><code>docker compose up</code> brings up database, API and console</li>
+          <li>Schema created and seeded automatically on first run</li>
+          <li><code>/health</code> endpoint for your monitoring</li>
+          <li>Secrets supplied by environment variable, never baked into the build</li>
+        </ul>
+      </div>
+      <div class="spec">
+        <h4>Licensing</h4>
+        <ul>
+          <li>30-day trial begins at first launch</li>
+          <li>Yearly keys are HMAC-signed and verified locally</li>
+          <li>No phone-home and no internet dependency</li>
+          <li>Expiry surfaced in the console before it bites</li>
+        </ul>
+      </div>
+      <div class="spec">
+        <h4>Your data</h4>
+        <ul>
+          <li>A single SQL Server database you own and back up</li>
+          <li>No third-party processor in the path</li>
+          <li>Uploaded documents stored with the application</li>
+          <li>Everything exportable as PDF or Excel</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h3>Bring it into your organisation</h3>
+        <p>Point the console at your database, import your people, define your leave types &mdash; and the trial runs for 30 days with everything switched on. Deployment is a single compose file, or a standard .NET publish onto a server you already have.</p>
+        <div class="spec-strip">
+          <span class="chip">.NET 8</span>
+          <span class="chip">SQL Server</span>
+          <span class="chip">Flutter 3</span>
+          <span class="chip">Docker</span>
+          <span class="chip">EN / AR</span>
+        </div>
+      </div>
+      <div>
+        <div class="hstat"><b>30 days</b><span>full-feature trial, no key needed</span></div>
+      </div>
+    </div>
+    <p class="foot-note">
+      Interface previews. Screens are drawn to match the shipping layouts of the web console and the
+      mobile app; all figures and names shown are sample data. Company details are placeholders.
+    </p>
+  </div>
+</footer>

@@ -236,11 +236,19 @@ namespace EMP.Web.Controllers
                     ExpiresUtc = DateTimeOffset.UtcNow.AddHours(1)
                 });
         }
+        /// <summary>
+        /// access denied page for users who are authenticated but not authorized to access a resource.
+        /// </summary>
+        /// <returns></returns>
         public IActionResult AccessDenied()
         {
             return View();
         }
         [Authorize]
+        /// <summary>
+        /// Displays the profile page for the authenticated user.
+        /// </summary>
+        /// <returns></returns>
         public async Task<IActionResult> Profile()
         {
             var employeeIdClaim = User.FindFirst("EmployeeId")?.Value;
