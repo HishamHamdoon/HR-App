@@ -53,6 +53,9 @@ namespace Emp.Api.Migrations
                     b.Property<bool>("RequirePasswordChangeOnFirstLogin")
                         .HasColumnType("bit");
 
+                    b.Property<int>("SessionTimeoutMinutes")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("CompanySettings");
