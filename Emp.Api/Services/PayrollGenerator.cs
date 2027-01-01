@@ -31,17 +31,33 @@ namespace Emp.Api.Services
         }
 
         /// <summary>
-        /// Generates payroll rows for all employees with a salary for the given month,
-        /// skipping any that already exist. Returns the number of rows created.
+        /// True when the employee was employed on at least one day of the month: hired on or
+        /// before its last day, and not left before its first day. A partial month (joining or
+        /// leaving mid-month) counts as a full month; there is no proration.
+        /// </summary>
+        public static bool IsEmployedInMonth(DateOnly hireDate, DateOnly? leavingDate, DateTime month)
+        {
+            var firstDay = new DateOnly(month.Year, month.Month, 1);
+            var lastDay = firstDay.AddMonths(1).AddDays(-1);
+            return hireDate <= lastDay && (leavingDate is null || leavingDate.Value >= firstDay);
+        }
+
+        /// <summary>
+        /// Generates payroll rows for the given month for every employee with a salary who was
+        /// employed during that month (see <see cref="IsEmployedInMonth"/>), skipping any that
+        /// already exist. Returns the number of rows created.
         /// </summary>
         public static async Task<int> GenerateForMonthAsync(AppDbContext db, DateTime month, CancellationToken ct = default)
         {
             var firstDay = new DateTime(month.Year, month.Month, 1);
 
-            var employees = await db.Employees
-                .Include(e => e.Salary)
-                .Where(e => e.Salary != null)
-                .ToListAsync(ct);
+            var employees = (await db.Employees
+                    .Include(e => e.Salary)
+                    .Where(e => e.Salary != null)
+                    .ToListAsync(ct))
+                // Filtered in memory so this one method is the only definition of "employed".
+                .Where(e => IsEmployedInMonth(e.HireDate, e.LeavingDate, firstDay))
+                .ToList();
 
             var created = 0;
             foreach (var emp in employees)

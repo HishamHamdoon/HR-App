@@ -42,7 +42,7 @@ namespace Emp.Api.Controllers
                 response.IsSuccess = true;
                 response.Result = new { Created = created, Month = new DateTime(forMonth.Year, forMonth.Month, 1) };
                 response.Message = created == 0
-                    ? "Payroll already generated for this month."
+                    ? "No new payroll records: payroll was already generated for this month, or no employee with a salary was employed in it."
                     : $"Generated {created} payroll record(s).";
             }
             catch (Exception ex)

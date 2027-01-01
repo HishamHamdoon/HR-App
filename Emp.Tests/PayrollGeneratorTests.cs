@@ -39,6 +39,28 @@ namespace Emp.Tests
             Assert.Equal(new DateTime(2026, 5, 1), payroll.SalaryMonth);    // normalized to first of month
         }
 
+        [Theory]
+        // hired,       left,         month,        employed?
+        [InlineData("2026-05-24", null,         "2026-04-01", false)] // before hire
+        [InlineData("2026-05-24", null,         "2026-05-01", true)]  // hired mid-month counts
+        [InlineData("2026-05-31", null,         "2026-05-15", true)]  // hired on the last day
+        [InlineData("2026-06-01", null,         "2026-05-01", false)] // hired the day after
+        [InlineData("2026-05-24", null,         "2027-01-01", true)]  // still employed
+        [InlineData("2026-01-01", "2026-08-15", "2026-08-01", true)]  // left mid-month counts
+        [InlineData("2026-01-01", "2026-08-01", "2026-08-01", true)]  // left on the first day
+        [InlineData("2026-01-01", "2026-07-31", "2026-08-01", false)] // left before the month
+        [InlineData("2026-01-01", "2026-08-15", "2026-09-01", false)] // after leaving
+        [InlineData("2024-02-29", null,         "2024-02-01", true)]  // leap day, last day of Feb
+        public void IsEmployedInMonth_Respects_Hire_And_Leaving_Dates(string hired, string? left, string month, bool expected)
+        {
+            var result = PayrollGenerator.IsEmployedInMonth(
+                DateOnly.Parse(hired),
+                left is null ? null : DateOnly.Parse(left),
+                DateTime.Parse(month));
+
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void SalaryMonth_Is_Normalized_To_First_Of_Month()
         {
