@@ -67,7 +67,11 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
       allowedExtensions: allowedAttachmentExtensions,
     );
     if (result != null && result.files.isNotEmpty) {
-      setState(() => _attachment = result.files.first);
+      setState(() {
+        _attachment = result.files.first;
+        // A new file may resolve the previous error (missing or too large).
+        _error = null;
+      });
     }
   }
 
